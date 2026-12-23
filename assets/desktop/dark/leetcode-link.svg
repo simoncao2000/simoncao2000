@@ -14,9 +14,9 @@
 @keyframes frame{0%{opacity:1}10%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.i,.s,.k,.c,.b,.w{animation:none}}
 </style>
-<rect x="1" y="1" width="303" height="78" rx="18" fill="#161822" stroke="#181825" stroke-width="2"/>
-<g class="s" style="animation-delay:1.26s,5.36s"><rect x="36" y="33" width="14" height="14" rx="3" fill="#8093B6"/></g>
-<g class="s" style="animation-delay:1.27s,5.38s"><rect x="54" y="33" width="14" height="14" rx="3" fill="#B0BDD6"/></g>
-<g class="s" style="animation-delay:1.28s,5.40s"><rect x="72" y="33" width="14" height="14" rx="3" fill="#EAEFF6"/></g>
+<path d="M11 1h283v5h5v5h5v58h-5v5h-5v5h-283v-5h-5v-5h-5v-58h5v-5h5z" fill="#161822" stroke="#181825" stroke-width="2"/>
+<g class="s" style="animation-delay:1.26s,5.36s"><rect x="36" y="33" width="14" height="14" rx="1.5" fill="#8093B6"/></g>
+<g class="s" style="animation-delay:1.27s,5.38s"><rect x="54" y="33" width="14" height="14" rx="1.5" fill="#B0BDD6"/></g>
+<g class="s" style="animation-delay:1.28s,5.40s"><rect x="72" y="33" width="14" height="14" rx="1.5" fill="#EAEFF6"/></g>
 <g class="i" style="animation-delay:1.26s"><path fill="#CDD6F4" d="M106.3 30.6V49H117.8V46.7H108.6V30.6ZM124.8 35.2V37.5H131.7V35.2ZM122.4 37.5V46.7H124.8V42.1H134V37.5H131.7V39.8H124.8V37.5ZM124.8 46.7V49H131.7V46.7ZM131.7 44.4V46.7H134V44.4ZM140.9 35.2V37.5H147.8V35.2ZM138.6 37.5V46.7H140.9V42.1H150.1V37.5H147.8V39.8H140.9V37.5ZM140.9 46.7V49H147.8V46.7ZM147.8 44.4V46.7H150.1V44.4ZM157 30.6V35.2H154.7V37.5H157V46.7H159.3V37.5H166.3V35.2H159.3V30.6ZM159.3 46.7V49H164V46.7ZM164 44.4V46.7H166.3V44.4ZM170.9 32.9V46.7H173.2V32.9ZM173.2 46.7V49H180.1V46.7ZM180.1 44.4V46.7H182.4V44.4ZM173.2 30.6V32.9H180.1V30.6ZM180.1 32.9V35.2H182.4V32.9ZM189.3 35.2V37.5H196.2V35.2ZM196.2 37.5V46.7H198.6V37.5ZM187 37.5V46.7H189.3V37.5ZM189.3 46.7V49H196.2V46.7ZM212.4 30.6V37.5H210.1V39.8H212.4V44.4H210.1V46.7H212.4V49H214.7V30.6ZM210.1 46.7H205.5V49H210.1ZM205.5 46.7V37.5H203.2V46.7ZM210.1 37.5V35.2H205.5V37.5ZM221.6 35.2V37.5H228.5V35.2ZM219.3 37.5V46.7H221.6V42.1H230.8V37.5H228.5V39.8H221.6V37.5ZM221.6 46.7V49H228.5V46.7ZM228.5 44.4V46.7H230.8V44.4Z"/></g>
 </svg>

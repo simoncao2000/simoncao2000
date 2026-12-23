@@ -8,9 +8,9 @@ from xml.sax.saxutils import escape
 
 from .. import content
 from ..fonts import COMMAND, OUTPUT, STRONG, wrap
-from ..svg import cell, centred, dots, right, text
+from ..svg import block, cell, centred, dots, pixels, right, text
 from .glyphs import GLYPHS
-from .motion import STYLE, command, show, square, typed, underscore, when
+from .motion import CROSS, PRINT, RIPPLE, STYLE, TYPE, WAIT, command, show, square, typed, underscore, when
 
 SPOUT = json.loads((Path(__file__).resolve().parent.parent / "spout.json").read_text())  # whale and sea, per frame
 
@@ -28,9 +28,8 @@ def svg(view, label, box, parts):
         f"<title>{escape(label)}</title>", STYLE, box, *parts, "</svg>"])
 
 
-def outline(t, w, h, r=18):
-    return (f'<rect x="1" y="1" width="{w - 2:g}" height="{h - 2:g}" rx="{r}" fill="{t["card"]}" '
-            f'stroke="{t["border"]}" stroke-width="2"/>')
+def outline(t, w, h):
+    return block(1, 1, w - 2, h - 2, 5, f'fill="{t["card"]}" stroke="{t["border"]}" stroke-width="2"')
 
 
 def card(t, w, h, label, parts, col=0, cols=1, gap=GAP):
@@ -103,7 +102,7 @@ def stack(t):
     parts = [heading(t, "ls stack/")]
     for i, tool in enumerate(content.TOOLS):
         x, y = PAD + (i % cols) * (tw + gap), TOP + (i // cols) * (th + gap)
-        parts.append(f'<rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>')
+        parts.append(block(x, y, tw, th, 4, f'fill="{t["panel"]}" stroke="{t["border"]}"'))
         parts += [square(x, y, cell(x + 48 + k * 17, y + 18, 14, 3, t["heat"][1 + (i + k) % 4]), (x + 48 + k * 17) / PAGE) for k in range(3)]
         parts.append(show(x, y, centred(OUTPUT, tool, 17, x + tw / 2, y + 72, t["ink"])))
     rows = math.ceil(len(content.TOOLS) / cols)
@@ -127,7 +126,7 @@ def stats(t, d):
         x, n = 92 + i * 112, bar_height(items, v)
         for k in range(n):
             y = 306 - k * 20
-            parts.append(square(x, y, f'<rect x="{x - 26}" y="{y}" width="52" height="16" rx="4" fill="{t["heat"][1 + min(3, k // 2)]}"/>', x / PAGE))
+            parts.append(square(x, y, f'<rect x="{x - 26}" y="{y}" width="52" height="16" rx="1.5" fill="{t["heat"][1 + min(3, k // 2)]}"/>', x / PAGE))
         parts.append(show(x, 294 - n * 20, centred(STRONG, str(v), 24, x, 294 - n * 20, t["ink"])))
         parts.append(show(x, 344, centred(OUTPUT, label, 18, x, 344, t["muted"])))
     return card(t, 630, 380, "GitHub stats: " + ", ".join(f"{v} {k}" for k, v in items), parts, 0, 2)
@@ -204,8 +203,7 @@ LIP = 16  # strip of the first tiles drawn by the heading slice
 
 def tile_box(t, i):
     x, y = PAD + i % 2 * (TILE_W + TILE_GAP), TOP + i // 2 * (TILE_H + TILE_GAP)
-    return x, y, (f'<rect x="{x}" y="{y}" width="{TILE_W}" height="{TILE_H}" rx="12" '
-                  f'fill="{t["panel"]}" stroke="{t["border"]}"/>')
+    return x, y, block(x, y, TILE_W, TILE_H, 4, f'fill="{t["panel"]}" stroke="{t["border"]}"')
 
 
 def projects_head(t):
@@ -239,19 +237,41 @@ def link(t, label, i):
     return card(t, 305, 80, label, parts, i, n)
 
 
+WHALE = ("TT...TT...............", "TTT.TTT...BBBBBBB.....", ".TTTTT..BBBBBBBBBBB...", "..TTT.BBBBBBBBBBBBBB..",
+         "..BBBBBBBBBBBBBBBBBBB.", "..BBBBBBBBBBBBBBB.BBBB", "..BBBBBBBBBBBBBBBBBBBB", "...BBBBBBBBBBBBBLLLLLL",
+         "....BBBBBBBBBLLLLLLLL.", "......BBBFFLLLLLLLLL..", "........FFF.LLLLLL....", ".........FF...........")
+SWIM = 2.6  # seconds for the whale to push its bar across
+
+
+def push_bar(t, x0, x1, y, n, size, page):
+    """`git push` as a loading bar: a small whale swims it full, then rests
+    at the end, bobbing."""
+    whale_w = 22 * 2
+    step = (x1 - whale_w - 10 - x0) / n
+    parts = []
+    for k in range(n):
+        x = round(x0 + k * step, 1)
+        delay = PRINT + SWIM * (k + 1) / n
+        parts.append(f'<g class="s" style="animation-delay:{delay:.2f}s,{RIPPLE + CROSS * x / page:.2f}s">'
+                     + cell(x, y, size, 4, t["heat"][1 + k * 4 // n]) + "</g>")
+    w = t["portrait"]
+    body = pixels(WHALE, x1 - whale_w, y + size / 2 - 12, 2, {"T": w(.55), "B": w(.75), "L": w(1), "F": w(.45)})
+    css = (f"<style>.swim{{animation:swim {SWIM}s steps({n},end) {PRINT}s backwards}}.bob{{animation:bob 1.6s step-end {PRINT + SWIM}s infinite}}"
+           f"@keyframes swim{{from{{transform:translateX(-{n * step:.0f}px)}}}}@keyframes bob{{0%{{transform:none}}50%{{transform:translateY(2px)}}}}"
+           "@media (prefers-reduced-motion:reduce){.swim,.bob{animation:none}}</style>")
+    return [*parts, css, f'<g class="i" style="animation-delay:{WAIT + TYPE:.2f}s"><g class="swim"><g class="bob">{body}</g></g></g>']
+
+
 def footer(t):
-    parts = [heading(t, "git push origin main")]
-    for k in range(50):
-        x = PAD + k * 1188 / 49
-        parts.append(square(x, 76, cell(round(x, 1), 76, 20, 4, t["heat"][1 + k * 4 // 50]), x / PAGE))
-    parts.append(show(PAD, 132, text(OUTPUT, "Everything up-to-date", 22, PAD, 132, t["ok"])))
-    parts.append(last_prompt(t, 24, PAD, 172))
+    done = PRINT + SWIM + .1
+    parts = [heading(t, "git push origin main"), *push_bar(t, PAD, RIGHT, 76, 48, 20, PAGE),
+             show(PAD, 132, text(OUTPUT, "Everything up-to-date", 22, PAD, 132, t["ok"]), done),
+             last_prompt(t, 24, PAD, 172, done + .2)]
     return card(t, PAGE, 200, "git push origin main: Everything up-to-date", parts, gap=0)
 
 
-def last_prompt(t, size, x, y):
+def last_prompt(t, size, x, y, start):
     """An empty prompt, cursor resting: the terminal is ready for the next command."""
-    start = when(x, y)
     bar = (f'<rect class="b" style="animation-delay:{start:.2f}s" x="{x + COMMAND.width("$ ", size):.1f}" '
            f'{underscore(size, y, t["accent"])}/>')
-    return show(x, y, text(COMMAND, "$", size, x, y, t["muted"])) + bar
+    return show(x, y, text(COMMAND, "$", size, x, y, t["muted"]), start) + bar

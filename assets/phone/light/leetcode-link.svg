@@ -14,9 +14,9 @@
 @keyframes frame{0%{opacity:1}10%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.i,.s,.k,.c,.b,.w{animation:none}}
 </style>
-<rect x="1" y="1" width="308" height="84" rx="20" fill="#F7F8FA" stroke="#DCE0E8" stroke-width="2"/>
-<g class="s" style="animation-delay:1.26s,4.56s"><rect x="24" y="35" width="15" height="15" rx="3" fill="#6083C9"/></g>
-<g class="s" style="animation-delay:1.27s,4.61s"><rect x="43" y="35" width="15" height="15" rx="3" fill="#3B5B98"/></g>
-<g class="s" style="animation-delay:1.28s,4.66s"><rect x="62" y="35" width="15" height="15" rx="3" fill="#162A53"/></g>
+<path d="M11 1h288v5h5v5h5v64h-5v5h-5v5h-288v-5h-5v-5h-5v-64h5v-5h5z" fill="#F7F8FA" stroke="#DCE0E8" stroke-width="2"/>
+<g class="s" style="animation-delay:1.26s,4.56s"><rect x="24" y="35" width="15" height="15" rx="1.5" fill="#6083C9"/></g>
+<g class="s" style="animation-delay:1.27s,4.61s"><rect x="43" y="35" width="15" height="15" rx="1.5" fill="#3B5B98"/></g>
+<g class="s" style="animation-delay:1.28s,4.66s"><rect x="62" y="35" width="15" height="15" rx="1.5" fill="#162A53"/></g>
 <g class="i" style="animation-delay:1.29s"><path fill="#4C4F69" d="M98.5 33V53H111V50.5H101V33ZM118.5 38V40.5H126V38ZM116 40.5V50.5H118.5V45.5H128.5V40.5H126V43H118.5V40.5ZM118.5 50.5V53H126V50.5ZM126 48V50.5H128.5V48ZM136 38V40.5H143.5V38ZM133.5 40.5V50.5H136V45.5H146V40.5H143.5V43H136V40.5ZM136 50.5V53H143.5V50.5ZM143.5 48V50.5H146V48ZM153.5 33V38H151V40.5H153.5V50.5H156V40.5H163.5V38H156V33ZM156 50.5V53H161V50.5ZM161 48V50.5H163.5V48ZM168.5 35.5V50.5H171V35.5ZM171 50.5V53H178.4V50.5ZM178.4 48V50.5H180.9V48ZM171 33V35.5H178.4V33ZM178.4 35.5V38H180.9V35.5ZM188.4 38V40.5H195.9V38ZM195.9 40.5V50.5H198.4V40.5ZM185.9 40.5V50.5H188.4V40.5ZM188.4 50.5V53H195.9V50.5ZM213.4 33V40.5H210.9V43H213.4V48H210.9V50.5H213.4V53H215.9V33ZM210.9 50.5H205.9V53H210.9ZM205.9 50.5V40.5H203.4V50.5ZM210.9 40.5V38H205.9V40.5ZM223.4 38V40.5H230.9V38ZM220.9 40.5V50.5H223.4V45.5H233.4V40.5H230.9V43H223.4V40.5ZM223.4 50.5V53H230.9V50.5ZM230.9 48V50.5H233.4V48Z"/></g>
 </svg>

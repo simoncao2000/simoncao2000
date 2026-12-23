@@ -37,9 +37,9 @@ def when(x, y):
     return PRINT + (max(y - 70, 0) + 0.35 * x) / SPEED
 
 
-def show(x, y, body):
-    """Output printed at (x, y)."""
-    return f'<g class="i" style="animation-delay:{when(x, y):.2f}s">{body}</g>'
+def show(x, y, body, at=None):
+    """Output printed when the sweep reaches (x, y), or `at` a given second."""
+    return f'<g class="i" style="animation-delay:{at or when(x, y):.2f}s">{body}</g>'
 
 
 def square(x, y, body, across):

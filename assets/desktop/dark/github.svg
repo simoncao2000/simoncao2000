@@ -14,9 +14,9 @@
 @keyframes frame{0%{opacity:1}10%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.i,.s,.k,.c,.b,.w{animation:none}}
 </style>
-<rect x="1" y="1" width="303" height="78" rx="18" fill="#161822" stroke="#181825" stroke-width="2"/>
-<g class="s" style="animation-delay:1.26s,5.76s"><rect x="36" y="33" width="14" height="14" rx="3" fill="#8093B6"/></g>
-<g class="s" style="animation-delay:1.27s,5.79s"><rect x="54" y="33" width="14" height="14" rx="3" fill="#B0BDD6"/></g>
-<g class="s" style="animation-delay:1.28s,5.81s"><rect x="72" y="33" width="14" height="14" rx="3" fill="#EAEFF6"/></g>
+<path d="M11 1h283v5h5v5h5v58h-5v5h-5v5h-283v-5h-5v-5h-5v-58h5v-5h5z" fill="#161822" stroke="#181825" stroke-width="2"/>
+<g class="s" style="animation-delay:1.26s,5.76s"><rect x="36" y="33" width="14" height="14" rx="1.5" fill="#8093B6"/></g>
+<g class="s" style="animation-delay:1.27s,5.79s"><rect x="54" y="33" width="14" height="14" rx="1.5" fill="#B0BDD6"/></g>
+<g class="s" style="animation-delay:1.28s,5.81s"><rect x="72" y="33" width="14" height="14" rx="1.5" fill="#EAEFF6"/></g>
 <g class="i" style="animation-delay:1.26s"><path fill="#CDD6F4" d="M106.3 32.9V46.7H108.6V32.9ZM108.6 46.7V49H115.5V46.7ZM115.5 42.1V46.7H117.8V39.8H113.2V42.1ZM108.6 30.6V32.9H115.5V30.6ZM115.5 32.9V35.2H117.8V32.9ZM127.1 37.5V46.7H122.4V49H134V46.7H129.4V35.2H122.4V37.5ZM127.1 30.6V32.9H129.4V30.6ZM140.9 30.6V35.2H138.6V37.5H140.9V46.7H143.2V37.5H150.1V35.2H143.2V30.6ZM143.2 46.7V49H147.8V46.7ZM147.8 44.4V46.7H150.1V44.4ZM154.7 30.6V49H157V39.8H164V49H166.3V30.6H164V37.5H157V30.6ZM170.9 35.2V46.7H173.2V35.2ZM173.2 46.7V49H177.8V46.7ZM180.1 35.2V44.4H177.8V46.7H180.1V49H182.4V35.2ZM187 30.6V49H189.3V46.7H191.6V44.4H189.3V39.8H191.6V37.5H189.3V30.6ZM191.6 46.7V49H196.2V46.7ZM196.2 37.5V46.7H198.6V37.5ZM191.6 35.2V37.5H196.2V35.2Z"/></g>
 </svg>

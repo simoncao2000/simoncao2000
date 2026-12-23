@@ -4,7 +4,7 @@ import datetime as dt
 
 from . import cards, fire
 from ..fonts import OUTPUT, STRONG
-from ..svg import centred, right, text
+from ..svg import block, centred, pixels, right, text
 from .motion import show, square
 
 WEEKS = 53
@@ -34,27 +34,30 @@ def track(t):
     return "#313244" if t["dark"] else t["border"]
 
 
-def chunk(t, x, y, w, h, fill, edge, r=16):
+def chunk(t, x, y, w, h, fill, edge):
     """A raised block: a darker slab peeking out under the face."""
-    return (f'<rect x="{x}" y="{y + 5}" width="{w}" height="{h}" rx="{r}" fill="{edge}"/>'
-            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>')
+    return block(x, y + 5, w, h, 4, f'fill="{edge}"') + block(x, y, w, h, 4, f'fill="{fill}"')
+
+
+TICK = ("......X", ".....X.", "X...X..", ".X.X...", "..X....")
 
 
 def week(t, cal, today, x0, step, y, r, size):
     """Sunday to Saturday: a tick for each day with a submission."""
     sunday = today - dt.timedelta(days=(today.weekday() + 1) % 7)
-    parts, k = [], r / 23
+    parts = []
     for i, name in enumerate(("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")):
         day, x = sunday + dt.timedelta(i), round(x0 + i * step, 1)
         done = bool(cal.get(day))
-        circle = (f'<circle cx="{x}" cy="{y + 4}" r="{r}" fill="{track(t)}"/>'
-                  f'<circle cx="{x}" cy="{y}" r="{r}" fill="{t["accent"] if done else t["panel"]}" '
-                  f'stroke="{t["accent"] if done or day == today else track(t)}" stroke-width="3"/>')
+        d = 2 * r
+        edge = t["accent"] if done or day == today else track(t)
+        box = (block(x - r, y - r + 4, d, d, 4, f'fill="{track(t)}"')
+               + block(x - r, y - r, d, d, 4, f'fill="{t["accent"] if done else t["panel"]}" stroke="{edge}" stroke-width="3"'))
         if done:
-            circle += (f'<path transform="translate({x} {y}) scale({k:.2f})" d="M-10 0l7 7 13-14" fill="none" stroke="{t["card"]}" '
-                       f'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+            px = round(r / 6)
+            box += pixels(TICK, x - 3.5 * px, y - 2.5 * px, px, {"X": t["card"]})
         label = centred(STRONG, name, size, x, y - r - size * .82, t["accent"] if day == today else t["muted"])
-        parts.append(show(x, y, label + circle))
+        parts.append(show(x, y, label + box))
     return parts
 
 
@@ -67,11 +70,14 @@ def tile(t, x, y, w, h, value, label, big, small):
 def bar(t, data, key, x, y, w, size, page):
     """A difficulty: name, count, and how far along."""
     solved, total = data["solved"][key], data["total"][key]
-    out = (f'<rect x="{x}" y="{y + 12}" width="{w}" height="24" rx="12" fill="{track(t)}"/>'
-           + show(x, y, text(STRONG, key, size, x, y, t["ink"]) + right(OUTPUT, f"{solved}/{total}", size * .9, x + w, y, t["muted"])))
-    if solved:
-        out += square(x, y + 12, f'<rect x="{x}" y="{y + 12}" width="{max(24, w * solved / total):.0f}" height="24" rx="12" '
-                                 f'fill="{t["ring"][key][0]}"/>', x / page)
+    n = round(w / 17.4)                     # blocks, like a game's health bar
+    step = (w - 14) / (n - 1)
+    full = max(1, round(n * solved / total)) if solved else 0
+    out = show(x, y, text(STRONG, key, size, x, y, t["ink"]) + right(OUTPUT, f"{solved}/{total}", size * .9, x + w, y, t["muted"]))
+    for k in range(n):
+        bx = round(x + k * step, 1)
+        shape = lambda fill: f'<rect x="{bx}" y="{y + 14}" width="14" height="18" rx="1.5" fill="{fill}"/>'
+        out += shape(track(t)) + (square(bx, y + 12, shape(t["ring"][key][0]), bx / page) if k < full else "")
     return out
 
 

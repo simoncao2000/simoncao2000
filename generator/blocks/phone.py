@@ -4,17 +4,17 @@ import math
 
 from .. import content
 from ..fonts import COMMAND, OUTPUT, STRONG, wrap
-from ..svg import cell, centred, right, text
+from ..svg import block, cell, centred, right, text
 from . import cards, fire, leetcode
 from .cards import GAP, outline, svg
-from .motion import command, show, square, typed, when
+from .motion import PRINT, command, show, square, typed, when
 
 W, PAD, TOP = 640, 28, 82
 INNER, RIGHT = W - 2 * PAD, W - PAD
 
 
 def card(t, h, label, parts, gap=GAP):
-    return svg((0, 0, W, round(h) + gap), label, outline(t, W, round(h), 20), parts)
+    return svg((0, 0, W, round(h) + gap), label, outline(t, W, round(h)), parts)
 
 
 def heading(t, s, sample=False):
@@ -56,7 +56,7 @@ def stack(t):
     parts = [heading(t, "ls stack/")]
     for i, tool in enumerate(content.TOOLS):
         x, y = PAD + i % 2 * (tw + gap), TOP + i // 2 * (th + gap)
-        parts.append(f'<rect x="{x:g}" y="{y}" width="{tw:g}" height="{th}" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>')
+        parts.append(block(x, y, tw, th, 4, f'fill="{t["panel"]}" stroke="{t["border"]}"'))
         parts += [square(x, y, cell(x + 18 + k * 18, y + 24, 14, 3, t["heat"][1 + (i + k) % 4]), (x + 18 + k * 18) / W) for k in range(3)]
         parts.append(show(x, y, text(OUTPUT, tool, 23, x + 84, y + 39, t["ink"])))
     rows = math.ceil(len(content.TOOLS) / 2)
@@ -70,7 +70,7 @@ def stats(t, d):
         x, n = PAD + (i + .5) * col, cards.bar_height(items, v)
         for k in range(n):
             y = 312 - k * 21
-            parts.append(square(x, y, f'<rect x="{x - 36:.1f}" y="{y}" width="72" height="17" rx="4" fill="{t["heat"][1 + min(3, k // 2)]}"/>', x / W))
+            parts.append(square(x, y, f'<rect x="{x - 36:.1f}" y="{y}" width="72" height="17" rx="1.5" fill="{t["heat"][1 + min(3, k // 2)]}"/>', x / W))
         parts.append(show(x, 316 - n * 21, centred(STRONG, str(v), 28, x, 316 - n * 21, t["ink"])))
         parts.append(show(x, 358, centred(OUTPUT, label, 21, x, 358, t["muted"])))
     return card(t, 388, "GitHub stats: " + ", ".join(f"{v} {k}" for k, v in items), parts)
@@ -119,12 +119,12 @@ def tiles():
 def panel(t, y, h, label, parts):
     """A full-width slice of the projects panel."""
     last_y, last_h, _ = tiles()[-1]
-    return svg((0, y, W, h), label, outline(t, W, last_y + last_h + PAD, 20), parts)
+    return svg((0, y, W, h), label, outline(t, W, last_y + last_h + PAD), parts)
 
 
 def tile_box(t, i):
     y, h, _ = tiles()[i]
-    return f'<rect x="{PAD}" y="{y}" width="{INNER}" height="{h}" rx="14" fill="{t["panel"]}" stroke="{t["border"]}"/>'
+    return block(PAD, y, INNER, h, 4, f'fill="{t["panel"]}" stroke="{t["border"]}"')
 
 
 def projects_head(t):
@@ -164,14 +164,12 @@ def link(t, label, i):
     """Two per row: a 310-wide button in a 320-wide slot."""
     parts = [square(24 + k * 19, 35, cell(24 + k * 19, 35, 15, 3, t["heat"][2 + k % 3]), (i % 2 * 330 + 24 + k * 19) / W) for k in range(3)]
     parts.append(show(96, 53, text(COMMAND, label, 26, 96, 53, t["ink"])))
-    return svg((-(i % 2) * 10, 0, W // 2, 86 + GAP), label, outline(t, 310, 86, 20), parts)
+    return svg((-(i % 2) * 10, 0, W // 2, 86 + GAP), label, outline(t, 310, 86), parts)
 
 
 def footer(t):
-    parts, step = [heading(t, "git push origin main")], (INNER - 19) / 24
-    for k in range(25):
-        x = round(PAD + k * step, 1)
-        parts.append(square(x, TOP, cell(x, TOP, 19, 4, t["heat"][1 + k * 4 // 25]), x / W))
-    parts.append(show(PAD, 142, text(OUTPUT, "Everything up-to-date", 25, PAD, 142, t["ok"])))
-    parts.append(cards.last_prompt(t, 27, PAD, 188))
+    done = PRINT + cards.SWIM + .1
+    parts = [heading(t, "git push origin main"), *cards.push_bar(t, PAD, RIGHT, TOP, 22, 19, W),
+             show(PAD, 142, text(OUTPUT, "Everything up-to-date", 25, PAD, 142, t["ok"]), done),
+             cards.last_prompt(t, 27, PAD, 188, done + .2)]
     return card(t, 188 + PAD, "git push origin main: Everything up-to-date", parts, gap=0)

@@ -14,9 +14,9 @@
 @keyframes frame{0%{opacity:1}10%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.i,.s,.k,.c,.b,.w{animation:none}}
 </style>
-<rect x="1" y="1" width="308" height="84" rx="20" fill="#161822" stroke="#181825" stroke-width="2"/>
-<g class="s" style="animation-delay:1.26s,5.38s"><rect x="24" y="35" width="15" height="15" rx="3" fill="#8093B6"/></g>
-<g class="s" style="animation-delay:1.27s,5.43s"><rect x="43" y="35" width="15" height="15" rx="3" fill="#B0BDD6"/></g>
-<g class="s" style="animation-delay:1.28s,5.48s"><rect x="62" y="35" width="15" height="15" rx="3" fill="#EAEFF6"/></g>
+<path d="M11 1h288v5h5v5h5v64h-5v5h-5v5h-288v-5h-5v-5h-5v-64h5v-5h5z" fill="#161822" stroke="#181825" stroke-width="2"/>
+<g class="s" style="animation-delay:1.26s,5.38s"><rect x="24" y="35" width="15" height="15" rx="1.5" fill="#8093B6"/></g>
+<g class="s" style="animation-delay:1.27s,5.43s"><rect x="43" y="35" width="15" height="15" rx="1.5" fill="#B0BDD6"/></g>
+<g class="s" style="animation-delay:1.28s,5.48s"><rect x="62" y="35" width="15" height="15" rx="1.5" fill="#EAEFF6"/></g>
 <g class="i" style="animation-delay:1.29s"><path fill="#CDD6F4" d="M98.5 33V53H111V50.5H101V43H108.5V40.5H101V35.5H111V33ZM116 38V53H118.5V40.5H121V38ZM121 40.5V53H123.5V40.5ZM126 40.5V38H123.5V40.5ZM126 40.5V53H128.5V40.5ZM133.5 45.5V50.5H136V45.5ZM136 50.5V53H141V50.5ZM141 48V50.5H143.5V53H146V40.5H143.5V43H136V45.5H143.5V48ZM136 38V40.5H143.5V38ZM156 40.5V50.5H151V53H163.5V50.5H158.5V38H151V40.5ZM156 33V35.5H158.5V33ZM173.4 35.5V50.5H168.5V53H180.9V50.5H175.9V33H168.5V35.5Z"/></g>
 </svg>
