@@ -81,7 +81,7 @@ def theme(c, page):
     # every card takes its blues from the whale
     w = out["portrait"]
     out["heat"] = [c["empty"]] + [w(k) for k in (0.4, 0.6, 0.78, 0.95)]
-    out["idle"] = mix(c["empty"], c["overlay2"], 0.2)  # quiet days in the streak grid
+    out["idle"] = mix(c["empty"], c["overlay2"], 0.11)  # quiet days in the streak grid
     out["series"] = [w(k) for k in (0.98, 0.75, 0.57, 0.42, 0.28)]
     out["prompt"] = out["accent"] = out["path"] = legible(w(0.8), page)
     out["ok"] = legible(w(0.72), page, GRAPHIC_CONTRAST)
