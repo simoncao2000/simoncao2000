@@ -106,4 +106,4 @@ def build(t, data, today):
     label = (f"LeetCode: {current} day streak, best {longest}. {solved} problems solved "
              f'({data["solved"]["Easy"]} easy, {data["solved"]["Medium"]} medium, {data["solved"]["Hard"]} hard). '
              f"{total} submissions this year.")
-    return cards.card(t, 1280, 360, label, parts)
+    return cards.card(t, 1280, 374, label, parts)

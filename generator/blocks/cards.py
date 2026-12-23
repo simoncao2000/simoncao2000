@@ -3,6 +3,7 @@ reduced motion, the finished card shows."""
 import datetime as dt
 import json
 import math
+import re
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -33,6 +34,21 @@ def card(t, w, h, label, parts):
         *parts, "</svg>"])
 
 
+GAP = 20  # space between cards, in both directions
+PAD = 36  # space inside a card
+
+
+def place(svg, col=0, cols=1, last=False):
+    """Put a card in column `col` of a `cols`-wide row. The gaps are part of
+    the image, so rows line up whatever spacing the page adds."""
+    w, h = map(int, re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
+    slot = 1280 // cols
+    left = col * GAP // cols
+    height = h + (0 if last else GAP)
+    return re.sub(r'viewBox="[^"]*" width="\d+" height="\d+"',
+                  f'viewBox="{-left} 0 {slot} {height}" width="{slot}" height="{height}"', svg, count=1)
+
+
 def pop(ms, body):
     return f'<g class="p" style="animation-delay:{int(ms)}ms">{body}</g>'
 
@@ -51,10 +67,10 @@ def hero(t, dark):
     for y, row in enumerate(PORTRAIT):
         for x, ch in enumerate(row):
             fill = t["heat"][0] if ch == "." else t["portrait"](int(ch) / 6)
-            parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
+            parts.append(pop((x + y) * 14, cell(36 + x * pitch, PAD + y * pitch, pitch - 1, 1.2, fill)))
     # the water spout, one group per animation frame
     for i, frame in enumerate(SPOUT):
-        drops = "".join(cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 2.5, t["portrait"](v / 6)) for x, y, v in frame)
+        drops = "".join(cell(36 + x * pitch, PAD + y * pitch, pitch - 1, 2.5, t["portrait"](v / 6)) for x, y, v in frame)
         delay = -((len(SPOUT) - i) % len(SPOUT)) * 0.1
         parts.append(f'<g class="w{" w0" if i == 0 else ""}" style="animation-delay:{delay:.1f}s">{drops}</g>')
     # name in the 5x7 font, two lines
@@ -62,11 +78,11 @@ def hero(t, dark):
         bits = ["..".join(GLYPHS[c][r] for c in word) for r in range(7)]
         for y, row in enumerate(bits):
             for x, ch in enumerate(row):
-                px, py = 500 + x * 24, 46 + line * 188 // 1 + y * 22
+                px, py = 505 + x * 24, PAD + line * 177 + y * 22
                 fill = t["heat"][3 + (x + y) % 2] if ch == "#" else t["heat"][0]
                 parts.append(pop(500 + x * 30 + line * 300, cell(px, py, 19, 4, fill)))
-    parts.append(text(REGULAR, content.TAGLINE, 24, 500, 412, t["muted"]))
-    return card(t, 1280, 430, content.HERO_ALT, parts)
+    parts.append(text(REGULAR, content.TAGLINE, 28, 505, 420, t["muted"]))
+    return card(t, 1280, 456, content.HERO_ALT, parts)
 
 
 def about(t):
@@ -89,16 +105,16 @@ def about(t):
 
 
 def stack(t):
-    cols, tw, th = 8, 146, 100
+    cols, tw, th, gap = 8, 144, 100, 8
     rows = math.ceil(len(content.TOOLS) / cols)
     parts = [heading(t, "$ ls stack/")]
     for i, name in enumerate(content.TOOLS):
-        x, y = 36 + (i % cols) * (tw + 6), 76 + (i // cols) * (th + 10)
+        x, y = 36 + (i % cols) * (tw + gap), 76 + (i // cols) * (th + gap)
         box = f'<rect x="{x}" y="{y}" width="{tw}" height="{th}" rx="12" fill="{t["panel"]}" stroke="{t["border"]}"/>'
-        box += "".join(cell(x + 49 + k * 17, y + 18, 14, 3, t["heat"][1 + (i + k) % 4]) for k in range(3))
-        box += text(REGULAR, name, 18, x + (tw - REGULAR.width(name, 18)) / 2, y + 72, t["ink"])
+        box += "".join(cell(x + 48 + k * 17, y + 18, 14, 3, t["heat"][1 + (i + k) % 4]) for k in range(3))
+        box += text(REGULAR, name, 17, x + (tw - REGULAR.width(name, 17)) / 2, y + 72, t["ink"])
         parts.append(pop(i * 110, box))
-    return card(t, 1280, 90 + rows * (th + 10), "Stack: " + ", ".join(content.TOOLS), parts)
+    return card(t, 1280, 76 + rows * (th + gap) - gap + PAD, "Stack: " + ", ".join(content.TOOLS), parts)
 
 
 def stats(t, d):
@@ -114,7 +130,7 @@ def stats(t, d):
         s = str(v)
         parts.append(text(BOLD, s, 24, x + 40 - BOLD.width(s, 24) / 2, 294 - n * 20, t["ink"]))
         parts.append(text(REGULAR, name, 18, x + 40 - REGULAR.width(name, 18) / 2, 344, t["muted"]))
-    return card(t, 630, 370, "GitHub stats: " + ", ".join(f"{v} {k}" for k, v in items), parts)
+    return card(t, 630, 380, "GitHub stats: " + ", ".join(f"{v} {k}" for k, v in items), parts)
 
 
 def languages(t, d):
@@ -133,7 +149,7 @@ def languages(t, d):
         y = 106 + i * 44
         parts.append(cell(332, y - 16, 18, 4, colours[i]) + text(REGULAR, name, 20, 362, y, t["ink"])
                      + text(REGULAR, f"{c}%", 20, 594 - REGULAR.width(f"{c}%", 20), y, t["muted"]))
-    return card(t, 630, 370, "Languages: " + ", ".join(f"{p[0]} {c}%" for p, c in zip(pct, counts)), parts)
+    return card(t, 630, 380, "Languages: " + ", ".join(f"{p[0]} {c}%" for p, c in zip(pct, counts)), parts)
 
 
 def streaks(days):
@@ -165,9 +181,9 @@ def streak(t, d):
         order += lit
         parts.append(pop(1500 + order * 160 if lit else col * 30, sq))
     for i, (label, v) in enumerate((("contributions", d["total"]), ("current streak", cur), ("longest streak", longest))):
-        x = 970 + (0 if i == 0 else (i - 1) * 140)
+        x = 962 + (0 if i == 0 else (i - 1) * 156)
         y = 116 if i == 0 else 186
-        parts.append(text(BOLD, str(v), 36, x, y, t["ink"]) + text(REGULAR, label, 16, x, y + 24, t["muted"]))
+        parts.append(text(BOLD, str(v), 36, x, y, t["ink"]) + text(REGULAR, label, 15, x, y + 24, t["muted"]))
     return card(t, 1280, 240, f"{d['total']} contributions, current streak {cur}, longest {longest} days", parts)
 
 
@@ -176,22 +192,22 @@ def banner(t, s, w=1280, h=80):
 
 
 def project(t, p, i):
-    parts = [text(BOLD, p["dir"], 28, 30, 56, t["accent"])]
-    for k, line in enumerate(wrap(REGULAR, p["body"], 19, 570)):
-        parts.append(text(REGULAR, line, 19, 30, 96 + k * 28, t["ink"]))
-    parts.append(cell(30, 176, 16, 4, t["series"][i % 5]) + text(REGULAR, p["stack"], 17, 56, 190, t["muted"]))
-    parts += [pop(k * 100, cell(440 + k * 20, 36, 15, 3, t["heat"][1 + k % 4])) for k in range(8)]
-    return card(t, 630, 216, f'{p["dir"]}: {p["body"]}', parts)
+    parts = [text(BOLD, p["dir"], 28, PAD, 54, t["accent"])]
+    for k, line in enumerate(wrap(REGULAR, p["body"], 19, 558)):
+        parts.append(text(REGULAR, line, 19, PAD, 94 + k * 28, t["ink"]))
+    parts.append(cell(PAD, 170, 16, 4, t["series"][i % 5]) + text(REGULAR, p["stack"], 17, PAD + 26, 184, t["muted"]))
+    parts += [pop(k * 100, cell(439 + k * 20, 36, 15, 3, t["heat"][1 + k % 4])) for k in range(8)]
+    return card(t, 630, 222, f'{p["dir"]}: {p["body"]}', parts)
 
 
 def link(t, name):
-    parts = [pop(k * 160, cell(30 + k * 18, 33, 14, 3, t["heat"][2 + k % 3])) for k in range(3)]
-    parts.append(text(BOLD, name, 26, 100, 49, t["ink"]))
-    return card(t, 300, 80, name, parts)
+    parts = [pop(k * 160, cell(PAD + k * 18, 33, 14, 3, t["heat"][2 + k % 3])) for k in range(3)]
+    parts.append(text(BOLD, name, 26, PAD + 68, 49, t["ink"]))
+    return card(t, 305, 80, name, parts)
 
 
 def footer(t):
-    parts = [text(REGULAR, "$ git push origin main", 22, 36, 48, t["ink"])]
-    parts += [pop(600 + k * 70, cell(36 + k * 24.2, 68, 20, 4, t["heat"][1 + k * 4 // 50])) for k in range(50)]
+    parts = [text(REGULAR, "$ git push origin main", 22, 36, 52, t["ink"])]
+    parts += [pop(600 + k * 70, cell(36 + k * 1188 / 49, 72, 20, 4, t["heat"][1 + k * 4 // 50])) for k in range(50)]
     parts.append(pop(4400, text(REGULAR, "Everything up-to-date", 22, 36, 124, t["ok"])))
-    return card(t, 1280, 148, "git push origin main: Everything up-to-date", parts)
+    return card(t, 1280, 160, "git push origin main: Everything up-to-date", parts)

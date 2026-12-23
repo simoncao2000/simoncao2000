@@ -8,7 +8,7 @@ LEETCODE_USER = "SimonCao2000"
 # Spelled out in the hero heatmap. Only letters in blocks/hero.py GLYPHS work.
 NAME = "Simon Cao"
 
-TAGLINE = "Software Engineer -- Full-Stack Developer"
+TAGLINE = "Software Engineer"
 
 # `cat profile.txt` rows, in order. STATUS is printed last, with a green dot.
 PROFILE = [
@@ -21,7 +21,7 @@ STATUS = ("status", "Open to full-time roles")
 
 HERO_ALT = (
     "Terminal. whoami prints the name Simon Cao drawn as a contribution heatmap, "
-    "next to a whale spouting water; then: Software Engineer, full-stack web. "
+    "next to a whale spouting water; then: Software Engineer. "
     "Now: Software Development Intern, ShyftFi LLC. Focus: full-stack web development. "
     "Stack: React, TypeScript, Next.js, Python. "
     "Education: B.S. Computer Science, UW–Stout, 2026. Status: open to full-time roles."
