@@ -37,6 +37,8 @@ jobs:
           key: fonts-jetbrains-mono-v1
       - run: pip install -r generator/requirements.txt
       - run: python -m generator
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Commit if an image changed
         env:
           EVENT: ${{ github.event_name }}
@@ -46,7 +48,7 @@ jobs:
             echo "Images unchanged, nothing to commit"
           else
             if [ "$EVENT" = "schedule" ]; then
-              message="Refresh LeetCode card"
+              message="Refresh profile cards"
             else
               message="Rebuild profile images"
             fi

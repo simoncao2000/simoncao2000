@@ -74,6 +74,14 @@ def ring_colours(c, page):
 
 
 def theme(c, page):
+    """See below."""
+    out = _theme(c, page)
+    out.update(card=mix(c["base"], page, 0.5), border=c["empty"], series=[c[k] for k in ("blue", "yellow", "red", "green", "pink")],
+               portrait=lambda k: mix(c["base"], mix(c["pink"], "#FFFFFF" if page == PAGE["dark"] else "#2A0A20", k * k), 0.15 + 0.85 * k))
+    return out
+
+
+def _theme(c, page):
     """All roles for one flavour on one page: legible text colours, the heat
     ramp (graphics keep the palette's own shades), the LeetCode gauge
     colours, and the green status dot, which means "available" whatever the

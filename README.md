@@ -1,55 +1,25 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg">
-  <img src="assets/light/hero.svg" width="100%" alt="Terminal: whoami prints Simon Cao drawn as a contribution heatmap. Software Engineer, Full-Stack Developer. Now: Software Development Intern, ShyftFi LLC. Focus: full-stack web development. Stack: React, TypeScript, Next.js, Python. Education: B.S. Computer Science, UW–Stout, 2026. Status: open to full-time roles.">
-</picture>
+<div align="center">
 
-Software engineer building full-stack web apps with React, TypeScript and Python. I graduated from the University of Wisconsin–Stout in 2026 with a B.S. in Computer Science, and I'm currently a software development intern at ShyftFi LLC.
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero.svg"><img src="assets/light/hero.svg" width="100%" alt="Simon Cao drawn in squares, next to a square portrait. Software Engineer, Full-Stack Developer."></picture>
 
-`mail` [caosonminh2000@gmail.com](mailto:caosonminh2000@gmail.com) &nbsp;·&nbsp; `linkedin` [simon-cao](https://www.linkedin.com/in/simon-cao-135122197/)
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg"><img src="assets/light/about.svg" width="100%" alt="About: building TrangPDF; software development intern at ShyftFi LLC; B.S. Computer Science, UW–Stout 2026."></picture>
 
-## Projects
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg"><img src="assets/light/stack.svg" width="100%" alt="Stack: TypeScript, JavaScript, Python, Java, Swift, SQL, React, Next.js, Tailwind CSS, Odoo, Bun, Playwright, AWS, Firebase, MongoDB, Git"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg">
-  <img src="assets/light/projects.svg" width="100%" alt="simon@cao:~$ ls -l ~/projects">
-</picture>
-<a href="https://wilsont0554.github.io/ManifestEditor/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/manifest-editor.svg">
-    <img src="assets/light/manifest-editor.svg" width="100%" alt="manifest-editor, May 2026: browser editor for IIIF manifests and 3D scenes, built for stakeholders in London. React, TypeScript, Tailwind, IndexedDB.">
-  </picture>
-</a>
-<a href="https://kaelie-tetzlaff.github.io/Kintsugi3DBuilder/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/kintsugi.svg">
-    <img src="assets/light/kintsugi.svg" width="100%" alt="kintsugi3d-builder, May 2026: research software for 3D texture reconstruction at UW–Stout. Java, JavaFX, Maven.">
-  </picture>
-</a>
-<a href="https://www.gishendebrekerbe.com">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/church-site.svg">
-    <img src="assets/light/church-site.svg" width="100%" alt="gishen-debre-kerbe, Aug 2023: website and content management system for a church community. Next.js, TypeScript, Sanity.">
-  </picture>
-</a>
-<a href="https://github.com/CSTP2305-BlueMango/UniMentor">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/unimentor.svg">
-    <img src="assets/light/unimentor.svg" width="100%" alt="unimentor, Sep 2022: iOS app that connects university students with peer tutors. Swift, SwiftUI, Firebase.">
-  </picture>
-</a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/stats.svg"><img src="assets/light/stats.svg" width="49%" alt="GitHub stats"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/languages.svg"><img src="assets/light/languages.svg" width="49%" alt="Languages"></picture>
 
-## Stack
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/streak.svg"><img src="assets/light/streak.svg" width="100%" alt="Contribution streak"></picture>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/dark/stack.svg">
-  <img src="assets/light/stack.svg" width="100%" alt="Languages: TypeScript, JavaScript, Python, Java, SQL, Swift, HTML/CSS. Frameworks: React, Next.js, React Router, Tailwind CSS, Odoo ERP, JavaFX, SwiftUI. Data: IndexedDB, Firebase, Sanity CMS, MySQL, MongoDB. Tools: AWS, Git, GitHub, Jira, Vite, Maven, Figma, Claude Code, Codex.">
-</picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/projects.svg"><img src="assets/light/projects.svg" width="100%" alt="Projects"></picture>
 
-## LeetCode
+<a href="https://github.com/simoncao2000/TrangPDF-Editor"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/trangpdf.svg"><img src="assets/light/trangpdf.svg" width="49%" alt="TrangPDF: Client-side PDF editor with undo/redo, page tools and rendering in a Web Worker."></picture></a> <a href="https://wilsont0554.github.io/ManifestEditor/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/manifest-editor.svg"><img src="assets/light/manifest-editor.svg" width="49%" alt="manifest-editor: Browser editor for IIIF manifests and 3D scenes, built by a six-person capstone team."></picture></a>
 
-<a href="https://leetcode.com/u/SimonCao2000/">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/dark/leetcode.svg">
-    <img src="assets/light/leetcode.svg" width="100%" alt="LeetCode stats: problems solved by difficulty and a 52-week submission heatmap.">
-  </picture>
-</a>
+<a href="https://www.gishendebrekerbe.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/church-site.svg"><img src="assets/light/church-site.svg" width="49%" alt="gishen-debre-kerbe: Church website with a CMS so staff publish news, events and videos themselves."></picture></a> <a href="https://github.com/kaelie-tetzlaff/Kintsugi3DBuilder"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/kintsugi.svg"><img src="assets/light/kintsugi.svg" width="49%" alt="kintsugi3d-builder: Research software for 3D texture reconstruction at UW–Stout."></picture></a>
+
+<a href="https://leetcode.com/u/SimonCao2000/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/leetcode.svg"><img src="assets/light/leetcode.svg" width="100%" alt="LeetCode solved problems and submission heatmap"></picture></a>
+
+<a href="https://www.linkedin.com/in/simon-cao-135122197/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/linkedin.svg"><img src="assets/light/linkedin.svg" width="23%" alt="LinkedIn"></picture></a> <a href="mailto:caosonminh2000@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/email.svg"><img src="assets/light/email.svg" width="23%" alt="Email"></picture></a> <a href="https://leetcode.com/u/SimonCao2000/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/leetcode-link.svg"><img src="assets/light/leetcode-link.svg" width="23%" alt="LeetCode"></picture></a> <a href="https://github.com/simoncao2000"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/github.svg"><img src="assets/light/github.svg" width="23%" alt="GitHub"></picture></a>
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/footer.svg"><img src="assets/light/footer.svg" width="100%" alt="git push origin main: Everything up-to-date"></picture>
+
+</div>

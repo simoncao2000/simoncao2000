@@ -27,26 +27,36 @@ HERO_ALT = (
     "Education: B.S. Computer Science, UW–Stout, 2026. Status: open to full-time roles."
 )
 
-# `ls -l ~/projects`. `slug` names the image file; `date` is when work ended.
-PROJECTS = [
-    dict(slug="manifest-editor", dir="manifest-editor", date="May 2026",
-         body="Browser editor for IIIF manifests and 3D scenes, built for stakeholders in London.",
-         stack="react · typescript · tailwind · indexeddb"),
-    dict(slug="kintsugi", dir="kintsugi3d-builder", date="May 2026",
-         body="Research software for 3D texture reconstruction at UW–Stout.",
-         stack="java · javafx · maven"),
-    dict(slug="church-site", dir="gishen-debre-kerbe", date="Aug 2023",
-         body="Website and content management system for a church community.",
-         stack="next.js · typescript · sanity"),
-    dict(slug="unimentor", dir="unimentor", date="Sep 2022",
-         body="iOS app that connects university students with peer tutors.",
-         stack="swift · swiftui · firebase"),
+# `git log` rows, newest first: (hash, date, message).
+LOG = [
+    ("a91f3c2", "Nov 2026", "feat: building TrangPDF, a PDF editor in the browser"),
+    ("7be04d8", "Oct 2026", "feat: join ShyftFi LLC as a software development intern"),
+    ("c5d217a", "May 2026", "release: B.S. Computer Science, UW–Stout (GPA 3.89)"),
+    ("3f8a6b1", "Aug 2023", "ship: church website and CMS, used by staff to publish"),
+    ("0d4e9f7", "2021", "init: diploma in Computer System Technology, VCC"),
 ]
 
-# `cat stack.txt`, straight from the resume's Technical Skills section.
-STACK = [
-    ("languages", "TypeScript, JavaScript, Python, Java, SQL, Swift, HTML/CSS"),
-    ("frameworks", "React, Next.js, React Router, Tailwind CSS, Odoo ERP, JavaFX, SwiftUI"),
-    ("data", "IndexedDB, Firebase, Sanity CMS, MySQL, MongoDB"),
-    ("tools", "AWS, Git, GitHub, Jira, Vite, Maven, Figma, Claude Code, Codex"),
+TOOLS = ["TypeScript", "JavaScript", "Python", "Java", "Swift", "SQL", "React", "Next.js",
+         "Tailwind CSS", "Odoo", "Bun", "Playwright", "AWS", "Firebase", "MongoDB", "Git"]
+
+PROJECTS = [
+    dict(slug="trangpdf", dir="TrangPDF", url="https://github.com/simoncao2000/TrangPDF-Editor",
+         body="Client-side PDF editor with undo/redo, page tools and rendering in a Web Worker.",
+         stack="react · typescript · pdfium · wasm"),
+    dict(slug="manifest-editor", dir="manifest-editor", url="https://wilsont0554.github.io/ManifestEditor/",
+         body="Browser editor for IIIF manifests and 3D scenes, built by a six-person capstone team.",
+         stack="react · typescript · indexeddb"),
+    dict(slug="church-site", dir="gishen-debre-kerbe", url="https://www.gishendebrekerbe.com",
+         body="Church website with a CMS so staff publish news, events and videos themselves.",
+         stack="next.js · typescript · sanity"),
+    dict(slug="kintsugi", dir="kintsugi3d-builder", url="https://github.com/kaelie-tetzlaff/Kintsugi3DBuilder",
+         body="Research software for 3D texture reconstruction at UW–Stout.",
+         stack="java · javafx · maven"),
 ]
+
+LINKS = [("linkedin", "LinkedIn", "https://www.linkedin.com/in/simon-cao-135122197/"),
+         ("email", "Email", "mailto:caosonminh2000@gmail.com"),
+         ("leetcode-link", "LeetCode", "https://leetcode.com/u/SimonCao2000/"),
+         ("github", "GitHub", "https://github.com/simoncao2000")]
+
+GITHUB_USER = "simoncao2000"

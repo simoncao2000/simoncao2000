@@ -7,8 +7,8 @@ fetch succeeds, so an outage never replaces good data with nothing.
 import datetime as dt
 from pathlib import Path
 
-from . import content, leetcode_api
-from .blocks import hero, leetcode, projects, stack
+from . import content, github_api, leetcode_api
+from .blocks import cards, leetcode
 from .palette import THEMES
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
@@ -22,12 +22,25 @@ def write(theme, name, svg):
 
 
 def build_static(theme, t):
-    """Hero, projects and stack for one theme."""
-    write(theme, "hero", hero.build(t))
-    write(theme, "projects", projects.header(t))
-    for p in content.PROJECTS:
-        write(theme, p["slug"], projects.row(t, p))
-    write(theme, "stack", stack.build(t))
+    """Every card that doesn't depend on fetched data."""
+    write(theme, "hero", cards.hero(t, theme == "dark"))
+    write(theme, "about", cards.about(t))
+    write(theme, "stack", cards.stack(t))
+    write(theme, "projects", cards.banner(t, "$ ls ~/projects"))
+    for i, p in enumerate(content.PROJECTS):
+        write(theme, p["slug"], cards.project(t, p, i))
+    for slug, name, _ in content.LINKS:
+        write(theme, slug, cards.link(t, name))
+    write(theme, "footer", cards.footer(t))
+
+
+def build_github():
+    """Stats cards. Without real data, existing cards are kept; a missing card gets labelled sample data."""
+    data = github_api.fetch(content.GITHUB_USER)
+    for theme, t in THEMES.items():
+        for name in ("stats", "languages", "streak"):
+            if data or not (ASSETS / theme / f"{name}.svg").exists():
+                write(theme, name, getattr(cards, name)(t, data or github_api.sample()))
 
 
 def fetch_stats():
@@ -51,6 +64,7 @@ def main():
     """Build the static blocks, then the LeetCode card if stats arrived."""
     for theme, t in THEMES.items():
         build_static(theme, t)
+    build_github()
     data = fetch_stats()
     if data:
         build_leetcode(data)
