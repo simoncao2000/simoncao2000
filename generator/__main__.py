@@ -23,10 +23,10 @@ def write(theme, name, svg):
 
 def build_static(theme, t):
     """Every card that doesn't depend on fetched data."""
-    write(theme, "hero", cards.hero(t, theme == "dark"))
+    write(theme, "hero-card", cards.hero(t, theme == "dark"))
     write(theme, "about", cards.about(t))
-    write(theme, "stack", cards.stack(t))
-    write(theme, "projects", cards.banner(t, "$ ls ~/projects"))
+    write(theme, "stack-card", cards.stack(t))
+    write(theme, "projects-card", cards.banner(t, "$ ls ~/projects"))
     for i, p in enumerate(content.PROJECTS):
         write(theme, p["slug"], cards.project(t, p, i))
     for slug, name, _ in content.LINKS:
