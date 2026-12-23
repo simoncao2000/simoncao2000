@@ -1,6 +1,6 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero-howl.svg"><img src="assets/light/hero-howl.svg" width="100%" alt="Simon Cao drawn in squares, next to a howling wolf drawn in squares. Software Engineer, Full-Stack Developer."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero-cancer.svg"><img src="assets/light/hero-cancer.svg" width="100%" alt="Simon Cao drawn in squares, next to the Cancer constellation in squares. Software Engineer, Full-Stack Developer."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg"><img src="assets/light/about.svg" width="100%" alt="About: building TrangPDF; software development intern at ShyftFi LLC; B.S. Computer Science, UW–Stout 2026."></picture>
 

@@ -50,7 +50,7 @@ def hero(t, dark):
                 fill = t["heat"][0]
             else:
                 v = int(ch) / 6
-                k = v if dark else 1 - v  # strong = bright on dark, dark on light
+                k = v  # higher is stronger: bright on dark, deep on light
                 fill = t["portrait"](k)
             parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
     # name in the 5x7 font, two lines
