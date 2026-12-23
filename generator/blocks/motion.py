@@ -48,8 +48,13 @@ def square(x, y, body, across):
     return (f'<g class="s" style="animation-delay:{when(x, y):.2f}s,{RIPPLE + CROSS * across:.2f}s">{body}</g>')
 
 
+def underscore(size, y, fill):
+    """The `_` cursor's shape, one letter wide, for text of `size` on baseline y."""
+    return f'y="{y + size * .06:.1f}" width="{size * .58:.1f}" height="{max(2.5, size * .11):.1f}" fill="{fill}"'
+
+
 def typed(face, s, size, x, y, fill, caret, start=WAIT, stay=False):
-    """`s` typed from `start` seconds with a bar cursor leading it. The cursor
+    """`s` typed from `start` seconds with a `_` cursor leading it. The cursor
     then goes away, or with `stay` rests blinking at the end."""
     letters = face.letters(s, size, x, y)
     key = TYPE / len(s)
@@ -60,11 +65,11 @@ def typed(face, s, size, x, y, fill, caret, start=WAIT, stay=False):
     stops = [(start - WAIT, x)] + [(start + (i + 1) * key, nx) for i, (_, nx) in enumerate(letters)]
     frames = "0%{opacity:0}" if start > WAIT else ""
     frames += "".join(f"{sec / done * 100:.1f}%{{opacity:1;transform:translateX({at - x:.1f}px)}}" for sec, at in stops)
-    bar = f'y="{y - size * .82:.1f}" width="{max(2, size * .1):.1f}" height="{size * 1.08:.1f}" rx="1" fill="{caret}"'
+    bar = underscore(size, y, caret)
     out.append(f"<style>@keyframes {name}{{{frames}}}</style>"
-               f'<rect class="c" style="animation:{name} {done:.2f}s step-end" x="{x + 2:.1f}" {bar}/>')
+               f'<rect class="c" style="animation:{name} {done:.2f}s step-end" x="{x:.1f}" {bar}/>')
     if stay:
-        out.append(f'<rect class="b" style="animation-delay:{done:.2f}s" x="{letters[-1][1] + 2:.1f}" {bar}/>')
+        out.append(f'<rect class="b" style="animation-delay:{done:.2f}s" x="{letters[-1][1]:.1f}" {bar}/>')
     return "".join(out)
 
 

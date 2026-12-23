@@ -1,9 +1,8 @@
 """GitHub's Monaspace family, outlined as SVG path data.
 
-Three of its faces share one grid, each with one job:
+Two of its faces share one grid, each with one job:
   Krypton  what you type: commands, and the names of things
   Neon     what the terminal prints, numbers included
-  Radon    the human voice
 
 Text is drawn as outlines rather than <text>, because SVGs shown through an
 <img> can't load web fonts.
@@ -86,4 +85,3 @@ def wrap(face, text, size, max_width):
 COMMAND = Face("Krypton-700")
 OUTPUT = Face("Neon-400")
 STRONG = Face("Neon-700")
-VOICE = Face("Radon-500")

@@ -3,7 +3,7 @@ readable. Same parts, type and motion as the desktop cards, but stacked."""
 import math
 
 from .. import content
-from ..fonts import COMMAND, OUTPUT, STRONG, VOICE, wrap
+from ..fonts import COMMAND, OUTPUT, STRONG, wrap
 from ..svg import cell, centred, right, text
 from . import cards, fire, leetcode
 from .cards import GAP, outline, svg
@@ -30,7 +30,7 @@ def hero(t):
     base = y + 2 * line + 34
     parts = [heading(t, "whoami"), cards.whale(t, PAD + 14 * pitch, TOP - 4 * pitch, pitch, cols, rows),
              *cards.name(t, PAD, y, (step, step), round(step - 4, 1), 3, line, W),
-             typed(VOICE, content.TAGLINE, 34, PAD, base, t["muted"], t["accent"], start=when(PAD, base), stay=True)]
+             typed(OUTPUT, content.TAGLINE, 34, PAD, base, t["muted"], t["accent"], start=when(PAD, base), stay=True)]
     return card(t, base + PAD + 6, content.HERO_ALT, parts)
 
 
@@ -155,7 +155,7 @@ def leet(t, data, today):
     w = (INNER - 24) / 3
     for i, (value, name) in enumerate(((solved, "solved"), (longest, "best streak"), (total, "this year"))):
         parts.append(leetcode.tile(t, round(PAD + i * (w + 12), 1), 414, w, 98, value, name, 36, 20))
-    parts.append(show(PAD, 556, centred(VOICE, message, 22, W / 2, 558, t["muted"])))
+    parts.append(show(PAD, 556, centred(OUTPUT, message, 22, W / 2, 558, t["muted"])))
     parts += [leetcode.bar(t, data, key, PAD, 612 + i * 78, INNER, 23, W) for i, key in enumerate(leetcode.LEVELS)]
     return card(t, 612 + 2 * 78 + 36 + PAD, label, parts)
 
@@ -172,6 +172,6 @@ def footer(t):
     for k in range(25):
         x = round(PAD + k * step, 1)
         parts.append(square(x, TOP, cell(x, TOP, 19, 4, t["heat"][1 + k * 4 // 25]), x / W))
-    parts.append(show(PAD, 142, text(VOICE, "Everything up-to-date", 25, PAD, 142, t["ok"])))
+    parts.append(show(PAD, 142, text(OUTPUT, "Everything up-to-date", 25, PAD, 142, t["ok"])))
     parts.append(cards.last_prompt(t, 27, PAD, 188))
     return card(t, 188 + PAD, "git push origin main: Everything up-to-date", parts, gap=0)

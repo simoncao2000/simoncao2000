@@ -7,10 +7,10 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from .. import content
-from ..fonts import COMMAND, OUTPUT, STRONG, VOICE, wrap
+from ..fonts import COMMAND, OUTPUT, STRONG, wrap
 from ..svg import cell, centred, dots, right, text
 from .glyphs import GLYPHS
-from .motion import STYLE, command, show, square, typed, when
+from .motion import STYLE, command, show, square, typed, underscore, when
 
 SPOUT = json.loads((Path(__file__).resolve().parent.parent / "spout.json").read_text())  # whale and sea, per frame
 
@@ -79,7 +79,7 @@ def hero(t):
     x, base = 505, TOP + 384
     parts = [heading(t, "whoami"), whale(t, PAD, TOP, 6, (0, 64), (0, 64)),
              *name(t, x, TOP, (24, 22), 19, 4, 177, PAGE),
-             typed(VOICE, content.TAGLINE, 30, x, base, t["muted"], t["accent"], start=when(x, base), stay=True)]
+             typed(OUTPUT, content.TAGLINE, 30, x, base, t["muted"], t["accent"], start=when(x, base), stay=True)]
     return card(t, PAGE, base + PAD, content.HERO_ALT, parts)
 
 
@@ -244,7 +244,7 @@ def footer(t):
     for k in range(50):
         x = PAD + k * 1188 / 49
         parts.append(square(x, 76, cell(round(x, 1), 76, 20, 4, t["heat"][1 + k * 4 // 50]), x / PAGE))
-    parts.append(show(PAD, 132, text(VOICE, "Everything up-to-date", 22, PAD, 132, t["ok"])))
+    parts.append(show(PAD, 132, text(OUTPUT, "Everything up-to-date", 22, PAD, 132, t["ok"])))
     parts.append(last_prompt(t, 24, PAD, 172))
     return card(t, PAGE, 200, "git push origin main: Everything up-to-date", parts, gap=0)
 
@@ -252,5 +252,6 @@ def footer(t):
 def last_prompt(t, size, x, y):
     """An empty prompt, cursor resting: the terminal is ready for the next command."""
     start = when(x, y)
-    bar = f'<rect class="b" style="animation-delay:{start:.2f}s" x="{x + COMMAND.width("$ ", size) + 2:.1f}" y="{y - size * .82:.1f}" width="{size * .1:.1f}" height="{size * 1.08:.1f}" rx="1" fill="{t["accent"]}"/>'
+    bar = (f'<rect class="b" style="animation-delay:{start:.2f}s" x="{x + COMMAND.width("$ ", size):.1f}" '
+           f'{underscore(size, y, t["accent"])}/>')
     return show(x, y, text(COMMAND, "$", size, x, y, t["muted"])) + bar

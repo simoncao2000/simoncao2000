@@ -3,7 +3,7 @@ and a chunky progress bar per difficulty."""
 import datetime as dt
 
 from . import cards, fire
-from ..fonts import OUTPUT, STRONG, VOICE
+from ..fonts import OUTPUT, STRONG
 from ..svg import centred, right, text
 from .motion import show, square
 
@@ -98,6 +98,6 @@ def build(t, data, today):
              *week(t, data["cal"], today, 362, 62, 149, 23, 17)]
     for i, (value, name) in enumerate(((solved, "solved"), (longest, "best streak"), (total, "this year"))):
         parts.append(tile(t, 332 + i * 150, 218, 138, 84, value, name, 30, 15))
-    parts.append(show(332, 340, centred(VOICE, message, 18, 551, 340, t["muted"])))
+    parts.append(show(332, 340, centred(OUTPUT, message, 18, 551, 340, t["muted"])))
     parts += [bar(t, data, key, 826, 96 + i * 82, 418, 20, cards.PAGE) for i, key in enumerate(LEVELS)]
     return cards.card(t, cards.PAGE, 374, label, parts)
