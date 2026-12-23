@@ -1,8 +1,5 @@
-"""GitHub's Monaspace family, outlined as SVG path data.
-
-Two of its faces share one grid, each with one job:
-  Krypton  what you type: commands, and the names of things
-  Neon     what the terminal prints, numbers included
+"""JetBrains Mono, outlined as SVG path data: regular for what the terminal
+prints, bold for commands, names and numbers.
 
 Text is drawn as outlines rather than <text>, because SVGs shown through an
 <img> can't load web fonts.
@@ -25,10 +22,10 @@ def compact(d):
 
 
 class Face:
-    """One weight of one typeface."""
+    """One weight."""
 
     def __init__(self, name):
-        path = str(FOLDER / f"Monaspace-{name}.ttf")
+        path = str(FOLDER / f"JetBrainsMono-{name}.ttf")
         self.hbfont = hb.Font(hb.Face(hb.Blob.from_file_path(path)))
         font = TTFont(path)
         self.upem = self.hbfont.face.upem
@@ -36,13 +33,12 @@ class Face:
         self.order = font.getGlyphOrder()
 
     def shape(self, text):
-        """HarfBuzz glyphs for `text`. `calt` is Monaspace's texture healing:
-        narrow letters lend space to wide neighbours. Code ligatures stay off,
-        so `->` reads as typed."""
+        """HarfBuzz glyphs for `text`, ligatures off so `->` and `--` stay as
+        typed, the way a terminal shows them."""
         buf = hb.Buffer()
         buf.add_str(text)
         buf.guess_segment_properties()
-        hb.shape(self.hbfont, buf, {"calt": True, "liga": False})
+        hb.shape(self.hbfont, buf, {"calt": False, "liga": False})
         return buf.glyph_infos, buf.glyph_positions
 
     def width(self, text, size):
@@ -82,6 +78,5 @@ def wrap(face, text, size, max_width):
     return lines + [cur]
 
 
-COMMAND = Face("Krypton-700")
-OUTPUT = Face("Neon-400")
-STRONG = Face("Neon-700")
+OUTPUT = Face(400)
+STRONG = COMMAND = Face(700)

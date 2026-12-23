@@ -8,7 +8,7 @@ Run from the repository root:
 Layout:
     content.py       every piece of text on the profile (edit this one)
     palette.py       Catppuccin colours mapped to drawing roles
-    fonts.py         Monaspace: which face does what, measuring, outlines
+    fonts.py         JetBrains Mono: measuring text, drawing outlines
     svg.py           shared SVG drawing helpers
     leetcode_api.py  fetch LeetCode stats
     blocks/motion.py the one animation every card shares
