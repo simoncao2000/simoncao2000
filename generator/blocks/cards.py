@@ -43,7 +43,7 @@ def heading(t, s, sample=False, w=630):
 
 def hero(t, dark):
     parts = []
-    pitch = 8
+    pitch = 384 / len(PORTRAIT)
     for y, row in enumerate(PORTRAIT):
         for x, ch in enumerate(row):
             if ch == ".":
@@ -52,7 +52,7 @@ def hero(t, dark):
                 v = int(ch) / 6
                 k = v if dark else 1 - v  # strong = bright on dark, dark on light
                 fill = t["portrait"](k)
-            parts.append(pop((x + y) * 18, cell(36 + x * pitch, 18 + y * pitch, 7, 1.5, fill)))
+            parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
     # name in the 5x7 font, two lines
     for line, word in enumerate(content.NAME.upper().split()):
         bits = ["..".join(GLYPHS[c][r] for c in word) for r in range(7)]
