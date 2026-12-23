@@ -51,14 +51,14 @@ def legible(fg, page, ratio=TEXT_CONTRAST):
 
 
 def heat_ramp(c):
-    """Five heatmap shades, index = activity level 0–4, ending at pink."""
-    return [c["empty"]] + [mix(c["base"], c["pink"], k) for k in HEAT_STEPS]
+    """Five heatmap shades, index = activity level 0–4, ending at blue."""
+    return [c["empty"]] + [mix(c["base"], c["blue"], k) for k in HEAT_STEPS]
 
 
 def text_roles(c):
     """Which Catppuccin colour plays which text role."""
     return dict(ink=c["text"], muted=c["subtext0"], faint=c["overlay2"],
-                prompt=c["pink"], path=c["blue"], accent=c["blue"],
+                prompt=c["blue"], path=c["teal"], accent=c["blue"],
                 easy=c["teal"], medium=c["yellow"], hard=c["red"])
 
 
@@ -77,7 +77,7 @@ def theme(c, page):
     """See below."""
     out = _theme(c, page)
     out.update(card=mix(c["base"], page, 0.5), border=c["empty"], series=[c[k] for k in ("blue", "yellow", "red", "green", "pink")],
-               portrait=lambda k: mix(c["base"], mix(c["pink"], "#FFFFFF" if page == PAGE["dark"] else "#2A0A20", k * k), 0.15 + 0.85 * k))
+               portrait=lambda k: mix(c["base"], mix(c["blue"], "#FFFFFF" if page == PAGE["dark"] else "#0A1A3A", k * k), 0.15 + 0.85 * k))
     return out
 
 
