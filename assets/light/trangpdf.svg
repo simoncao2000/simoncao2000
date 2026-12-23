@@ -3,9 +3,14 @@
 <style>
 .p{animation:p 12s ease-out infinite backwards}
 @keyframes p{0%{opacity:0}5%,93%{opacity:1}97%,100%{opacity:0}}
-.spin{animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.p,.spin{animation:none}}
+.orbit,.breathe{animation:orbit 3.6s cubic-bezier(.6,0,.3,1) infinite}
+.orbit{transform-origin:228px 214px}
+.breathe{animation-name:outA}
+.b{animation-name:outB}
+@keyframes orbit{0%{transform:rotate(0)}10%{transform:rotate(-22deg)}38%{transform:rotate(198deg)}47%,50%{transform:rotate(180deg)}60%{transform:rotate(158deg)}88%{transform:rotate(378deg)}97%,100%{transform:rotate(360deg)}}
+@keyframes outA{0%,50%,100%{transform:none}10%,60%{transform:translate(-11px,-7px) rotate(-3deg)}28%,78%{transform:translate(9px,6px)}42%,92%{transform:translate(-3px,-2px)}}
+@keyframes outB{0%,50%,100%{transform:none}10%,60%{transform:translate(11px,7px) rotate(3deg)}28%,78%{transform:translate(-9px,-6px)}42%,92%{transform:translate(3px,2px)}}
+@media (prefers-reduced-motion:reduce){.p,.orbit,.breathe{animation:none}.echo{display:none}}
 </style>
 <rect x="1" y="1" width="628" height="214" rx="18" fill="#F7F8FA" stroke="#DCE0E8" stroke-width="2"/>
 <path fill="#1E66F5" d="M36.4 56V39.2H31.2V35.6H45.6V39.2H40.4V56ZM49.2 56V40.6H52.9V43.5H53.9L52.8 45.3Q52.8 42.8 53.9 41.6Q55 40.3 57.2 40.3Q59.8 40.3 61.2 41.9Q62.6 43.4 62.6 46.2V47.4H58.4V46.4Q58.4 45.1 57.7 44.3Q57 43.6 55.8 43.6Q54.5 43.6 53.8 44.3Q53.2 45.1 53.2 46.4V56ZM70.1 56.3Q67.8 56.3 66.4 55Q65 53.8 65 51.6Q65 49.3 66.6 48.1Q68.2 46.8 71.1 46.8H74.6V45.6Q74.6 44.6 73.9 44.1Q73.2 43.5 72.1 43.5Q71.1 43.5 70.4 44Q69.7 44.4 69.5 45.2H65.7Q66 43 67.7 41.6Q69.5 40.3 72.2 40.3Q75.1 40.3 76.8 41.8Q78.5 43.2 78.5 45.6V56H74.7V53.4H74.1L74.7 52.5Q74.7 54.3 73.5 55.3Q72.2 56.3 70.1 56.3ZM71.5 53.4Q72.9 53.4 73.7 52.7Q74.6 52 74.6 50.9V49.1H71.2Q70.2 49.1 69.6 49.7Q69 50.3 69 51.2Q69 52.2 69.6 52.8Q70.3 53.4 71.5 53.4ZM82.4 56V40.6H86.2V43.5H87.3L86.2 44.5Q86.2 42.5 87.3 41.4Q88.4 40.3 90.3 40.3Q92.6 40.3 93.9 41.9Q95.3 43.4 95.3 46V56H91.4V46.4Q91.4 45.1 90.7 44.4Q90 43.7 88.8 43.7Q87.6 43.7 87 44.4Q86.3 45.1 86.3 46.4V56ZM101.3 61V57.9H105.8Q106.9 57.9 107.6 57.3Q108.2 56.7 108.2 55.6V54.8L108.2 51.9H107.3L108.2 51Q108.2 53 107.1 54.1Q106 55.1 104.1 55.1Q101.8 55.1 100.4 53.5Q99 51.9 99 49.2V46.3Q99 43.6 100.4 41.9Q101.8 40.3 104.1 40.3Q106 40.3 107.1 41.4Q108.2 42.5 108.2 44.4L107.3 43.5H108.2L108.1 40.6H112V55.8Q112 58.2 110.4 59.6Q108.7 61 105.9 61ZM105.5 51.7Q106.7 51.7 107.4 51Q108.1 50.3 108.1 49V46.4Q108.1 45.1 107.4 44.4Q106.7 43.7 105.5 43.7Q104.3 43.7 103.6 44.4Q102.9 45.1 102.9 46.4V49Q102.9 50.3 103.6 51Q104.3 51.7 105.5 51.7ZM116 56V35.6H122.9Q125 35.6 126.6 36.4Q128.1 37.2 129 38.6Q129.9 40 129.9 42Q129.9 43.9 129 45.3Q128.1 46.8 126.6 47.6Q125 48.4 122.9 48.4H119.9V56ZM119.9 44.9H122.9Q124.3 44.9 125.1 44.1Q125.9 43.3 125.9 42Q125.9 40.7 125.1 39.9Q124.3 39.1 122.9 39.1H119.9ZM132.7 56V35.6H139.1Q141.2 35.6 142.8 36.4Q144.3 37.2 145.2 38.6Q146.1 40.1 146.1 42V49.5Q146.1 51.4 145.2 52.9Q144.3 54.4 142.8 55.2Q141.2 56 139.1 56ZM136.6 52.4H139.1Q140.5 52.4 141.3 51.6Q142.1 50.8 142.1 49.5V42Q142.1 40.8 141.3 40Q140.5 39.2 139.1 39.2H136.6ZM149.7 56V35.6H162.7V39.2H153.5V44.1H161.9V47.8H153.6V56Z"/>

@@ -17,9 +17,14 @@ PORTRAIT = json.loads((Path(__file__).resolve().parent.parent / "portrait.json")
 STYLE = """<style>
 .p{animation:p 12s ease-out infinite backwards}
 @keyframes p{0%{opacity:0}5%,93%{opacity:1}97%,100%{opacity:0}}
-.spin{animation:spin 6s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.p,.spin{animation:none}}
+.orbit,.breathe{animation:orbit 3.6s cubic-bezier(.6,0,.3,1) infinite}
+.orbit{transform-origin:228px 214px}
+.breathe{animation-name:outA}
+.b{animation-name:outB}
+@keyframes orbit{0%{transform:rotate(0)}10%{transform:rotate(-22deg)}38%{transform:rotate(198deg)}47%,50%{transform:rotate(180deg)}60%{transform:rotate(158deg)}88%{transform:rotate(378deg)}97%,100%{transform:rotate(360deg)}}
+@keyframes outA{0%,50%,100%{transform:none}10%,60%{transform:translate(-11px,-7px) rotate(-3deg)}28%,78%{transform:translate(9px,6px)}42%,92%{transform:translate(-3px,-2px)}}
+@keyframes outB{0%,50%,100%{transform:none}10%,60%{transform:translate(11px,7px) rotate(3deg)}28%,78%{transform:translate(-9px,-6px)}42%,92%{transform:translate(3px,2px)}}
+@media (prefers-reduced-motion:reduce){.p,.orbit,.breathe{animation:none}.echo{display:none}}
 </style>"""
 
 
@@ -46,12 +51,13 @@ def heading(t, s, sample=False, w=630):
 def hero(t, dark):
     parts = []
     pitch = 384 / len(PORTRAIT)
-    spinning = []
+    spinning = {"a": [], "b": []}  # the two halves of a turning emblem
     for y, row in enumerate(PORTRAIT):
         for x, ch in enumerate(row):
-            if ch in "abcdefg":  # turns as one piece, over an empty cell
-                v = "abcdefg".index(ch) / 6
-                spinning.append(cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, t["portrait"](v)))
+            if ch.lower() in "abcdefg" and ch != ".":  # turning cells, over an empty one
+                v = "abcdefg".index(ch.lower()) / 6
+                half = "a" if ch.islower() else "b"
+                spinning[half].append(cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, t["portrait"](v)))
                 ch = "."
             if ch == ".":
                 fill = t["heat"][0]
@@ -60,8 +66,14 @@ def hero(t, dark):
                 k = v  # higher is stronger: bright on dark, deep on light
                 fill = t["portrait"](k)
             parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
-    if spinning:
-        parts.append(f'<g class="spin" style="transform-origin:228px 214px">{"".join(spinning)}</g>')
+    if spinning["a"]:
+        parts.append("<defs>" + "".join(f'<g id="half-{k}">{"".join(v)}</g>' for k, v in spinning.items()) + "</defs>")
+        # faint copies lag behind to make motion trails; the solid pair is drawn last
+        for lag, alpha in ((0.21, 0.1), (0.14, 0.18), (0.07, 0.3), (0, 1)):
+            halves = "".join(f'<g class="breathe {k}" style="animation-delay:{lag}s"><use href="#half-{k}"/></g>'
+                             for k in spinning)
+            echo = ' echo' if lag else ''
+            parts.append(f'<g class="orbit{echo}" style="animation-delay:{lag}s" opacity="{alpha}">{halves}</g>')
     # name in the 5x7 font, two lines
     for line, word in enumerate(content.NAME.upper().split()):
         bits = ["..".join(GLYPHS[c][r] for c in word) for r in range(7)]
