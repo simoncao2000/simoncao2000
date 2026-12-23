@@ -11,6 +11,7 @@ from .. import content
 from ..fonts import BOLD, REGULAR, SERIF, wrap
 from ..svg import cell, text
 from .hero import GLYPHS
+from .typing import typed
 
 GLYPHS = dict(GLYPHS)
 PORTRAIT = json.loads((Path(__file__).resolve().parent.parent / "portrait.json").read_text())
@@ -81,7 +82,7 @@ def hero(t, dark):
                 px, py = 505 + x * 24, PAD + line * 177 + y * 22
                 fill = t["heat"][3 + (x + y) % 2] if ch == "#" else t["heat"][0]
                 parts.append(pop(500 + x * 30 + line * 300, cell(px, py, 19, 4, fill)))
-    parts.append(text(SERIF, content.TAGLINE, 33, 505, 420, t["muted"]))
+    parts.append(typed(SERIF, content.TAGLINE, 33, 505, 420, t["muted"], t["accent"]))
     return card(t, 1280, 456, content.HERO_ALT, parts)
 
 
