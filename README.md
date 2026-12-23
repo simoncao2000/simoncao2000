@@ -1,6 +1,6 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero-card.svg"><img src="assets/light/hero-card.svg" width="100%" alt="Simon Cao drawn in squares, next to a square portrait. Software Engineer, Full-Stack Developer."></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/hero-wolf.svg"><img src="assets/light/hero-wolf.svg" width="100%" alt="Simon Cao drawn in squares, next to a wolf drawn in squares. Software Engineer, Full-Stack Developer."></picture>
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="assets/dark/about.svg"><img src="assets/light/about.svg" width="100%" alt="About: building TrangPDF; software development intern at ShyftFi LLC; B.S. Computer Science, UW–Stout 2026."></picture>
 
