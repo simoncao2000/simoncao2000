@@ -68,9 +68,10 @@ def name(t, x0, y0, step, size, r, line, page):
         for row, s in enumerate(bits):
             for col, ch in enumerate(s):
                 x, y = x0 + col * step[0], y0 + n * line + row * step[1]
-                lit = ch == "#"
-                sq = cell(round(x, 1), round(y, 1), size, r, t["heat"][3 + (col + row) % 2] if lit else t["heat"][0])
-                parts.append(square(x, y, sq, x / page) if lit else sq)
+                at = round(x, 1), round(y, 1), size, r
+                parts.append(cell(*at, t["heat"][0]))
+                if ch == "#":
+                    parts.append(square(x, y, cell(*at, t["heat"][3 + (col + row) % 2]), x / page))
     return parts
 
 
