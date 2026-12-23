@@ -3,11 +3,12 @@ and a chunky progress bar per difficulty."""
 import datetime as dt
 
 from . import cards, fire
-from ..fonts import BOLD, REGULAR
-from ..svg import text
+from ..fonts import OUTPUT, STRONG, VOICE
+from ..svg import centred, right, text
+from .motion import show, square
 
 WEEKS = 53
-BARS = (("Easy", "Easy", "green"), ("Medium", "Medium", "yellow"), ("Hard", "Hard", "red"))
+LEVELS = ("Easy", "Medium", "Hard")
 
 
 def week_range(today):
@@ -28,10 +29,6 @@ def streaks(cal, today):
     return current, longest
 
 
-def centred(face, s, size, x, y, fill):
-    return text(face, s, size, x - face.width(s, size) / 2, y, fill)
-
-
 def track(t):
     """Empty-slot colour, visible on the card in both themes."""
     return "#313244" if t["dark"] else t["border"]
@@ -43,67 +40,64 @@ def chunk(t, x, y, w, h, fill, edge, r=16):
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>')
 
 
-def week(t, cal, today):
-    """Sunday to Saturday: a blue tick for each day with a submission."""
+def week(t, cal, today, x0, step, y, r, size):
+    """Sunday to Saturday: a tick for each day with a submission."""
     sunday = today - dt.timedelta(days=(today.weekday() + 1) % 7)
-    parts = []
+    parts, k = [], r / 23
     for i, name in enumerate(("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")):
-        day, x = sunday + dt.timedelta(i), 362 + i * 62
+        day, x = sunday + dt.timedelta(i), round(x0 + i * step, 1)
         done = bool(cal.get(day))
-        parts.append(centred(BOLD, name, 17, x, 112, t["accent"] if day == today else t["muted"]))
-        circle = (f'<circle cx="{x}" cy="153" r="23" fill="{track(t)}"/>'
-                  f'<circle cx="{x}" cy="149" r="23" fill="{t["accent"] if done else t["panel"]}" '
+        circle = (f'<circle cx="{x}" cy="{y + 4}" r="{r}" fill="{track(t)}"/>'
+                  f'<circle cx="{x}" cy="{y}" r="{r}" fill="{t["accent"] if done else t["panel"]}" '
                   f'stroke="{t["accent"] if done or day == today else track(t)}" stroke-width="3"/>')
         if done:
-            circle += (f'<path d="M{x-10} 149l7 7 13-14" fill="none" stroke="{t["card"]}" stroke-width="5" '
-                       f'stroke-linecap="round" stroke-linejoin="round"/>')
-        parts.append(cards.pop(i * 140, circle))
+            circle += (f'<path transform="translate({x} {y}) scale({k:.2f})" d="M-10 0l7 7 13-14" fill="none" stroke="{t["card"]}" '
+                       f'stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>')
+        label = centred(STRONG, name, size, x, y - r - size * .82, t["accent"] if day == today else t["muted"])
+        parts.append(show(x, y, label + circle))
     return parts
 
 
-def tile(t, x, value, label):
-    return [chunk(t, x, 218, 138, 84, t["panel"], track(t)),
-            centred(BOLD, str(value), 32, x + 69, 258, t["ink"]),
-            centred(REGULAR, label, 15, x + 69, 287, t["muted"])]
+def tile(t, x, y, w, h, value, label, big, small):
+    return (chunk(t, x, y, w, h, t["panel"], track(t))
+            + show(x, y, centred(STRONG, str(value), big, x + w / 2, y + h * .47, t["ink"])
+                   + centred(OUTPUT, label, small, x + w / 2, y + h * .82, t["muted"])))
 
 
-def bars(t, data):
-    parts = []
-    for i, (key, name, colour) in enumerate(BARS):
-        solved, total = data["solved"][key], data["total"][key]
-        y = 76 + i * 80
-        count = f"{solved}/{total}"
-        parts += [text(BOLD, name, 20, 826, y + 20, t["ink"]),
-                  text(REGULAR, count, 18, 1244 - REGULAR.width(count, 18), y + 20, t["muted"]),
-                  f'<rect x="826" y="{y + 32}" width="418" height="24" rx="12" fill="{track(t)}"/>']
-        if solved:
-            w = max(24, 418 * solved / total)
-            fill = t["ring"][key][0]
-            parts.append(cards.pop(300 + i * 200,
-                         f'<rect x="826" y="{y + 32}" width="{w:.0f}" height="24" rx="12" fill="{fill}"/>'
-                         f'<rect x="836" y="{y + 37}" width="{max(4, w - 20):.0f}" height="6" rx="3" fill="#FFFFFF" opacity=".35"/>'))
-    return parts
+def bar(t, data, key, x, y, w, size, page):
+    """A difficulty: name, count, and how far along."""
+    solved, total = data["solved"][key], data["total"][key]
+    out = (f'<rect x="{x}" y="{y + 12}" width="{w}" height="24" rx="12" fill="{track(t)}"/>'
+           + show(x, y, text(STRONG, key, size, x, y, t["ink"]) + right(OUTPUT, f"{solved}/{total}", size * .9, x + w, y, t["muted"])))
+    if solved:
+        out += square(x, y + 12, f'<rect x="{x}" y="{y + 12}" width="{max(24, w * solved / total):.0f}" height="24" rx="12" '
+                                 f'fill="{t["ring"][key][0]}"/>', x / page)
+    return out
 
 
-def build(t, data, today):
-    """The complete LeetCode SVG for `data` (from leetcode_api.fetch)."""
+def summary(data, today):
+    """(current streak, best, solved, submissions this year, message, label)."""
     cal, solved = data["cal"], data["solved"]["All"]
     start, end = week_range(today)
     total = sum(v for d, v in cal.items() if start <= d <= end)
     current, longest = streaks(cal, today)
     message = "Solved today. See you tomorrow!" if cal.get(today) else \
         "Solve one today to keep it going!" if current else "Solve one today to start a streak!"
-    parts = [cards.heading(t, "$ leetcode streak"),
-             fire.flame(84, 62, .68, t["dark"]),
-             centred(BOLD, str(current), 64, 154, 274, t["accent"]),
-             centred(BOLD, "day streak", 22, 154, 308, t["ink"]),
-             *week(t, cal, today),
-             *tile(t, 332, solved, "solved"),
-             *tile(t, 482, longest, "best streak"),
-             *tile(t, 632, total, "this year"),
-             centred(REGULAR, message, 18, 548, 338, t["muted"]),
-             *bars(t, data)]
     label = (f"LeetCode: {current} day streak, best {longest}. {solved} problems solved "
              f'({data["solved"]["Easy"]} easy, {data["solved"]["Medium"]} medium, {data["solved"]["Hard"]} hard). '
              f"{total} submissions this year.")
-    return cards.card(t, 1280, 374, label, parts)
+    return current, longest, solved, total, message, label
+
+
+def build(t, data, today):
+    """The desktop card for `data` (from leetcode_api.fetch)."""
+    current, longest, solved, total, message, label = summary(data, today)
+    parts = [cards.heading(t, "leetcode streak"),
+             show(0, 70, fire.flame(84, 66, .68, t["dark"])),
+             show(84, 278, centred(STRONG, str(current), 60, 152, 284, t["accent"]) + centred(STRONG, "day streak", 21, 152, 318, t["ink"])),
+             *week(t, data["cal"], today, 362, 62, 149, 23, 17)]
+    for i, (value, name) in enumerate(((solved, "solved"), (longest, "best streak"), (total, "this year"))):
+        parts.append(tile(t, 332 + i * 150, 218, 138, 84, value, name, 30, 15))
+    parts.append(show(332, 340, centred(VOICE, message, 18, 551, 340, t["muted"])))
+    parts += [bar(t, data, key, 826, 96 + i * 82, 418, 20, cards.PAGE) for i, key in enumerate(LEVELS)]
+    return cards.card(t, cards.PAGE, 374, label, parts)

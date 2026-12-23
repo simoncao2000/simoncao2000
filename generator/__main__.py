@@ -1,4 +1,4 @@
-"""`python -m generator`: write every profile image to assets/cards/<theme>/.
+"""`python -m generator`: write every profile image to assets/desktop/<theme>/.
 
 The static blocks are rebuilt every run; their output is identical unless the
 design or content changes. The LeetCode cards are only rewritten when the
@@ -14,8 +14,8 @@ from .palette import THEMES
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 
 
-def write(theme, name, svg, kind="cards"):
-    """Save one image as assets/<kind>/<theme>/<name>.svg; `kind` is cards or phone."""
+def write(theme, name, svg, kind="desktop"):
+    """Save one image as assets/<kind>/<theme>/<name>.svg; `kind` is desktop or phone."""
     folder = ASSETS / kind / theme
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(svg, encoding="utf-8")
@@ -23,15 +23,15 @@ def write(theme, name, svg, kind="cards"):
 
 def build_static(theme, t):
     """Every card that doesn't depend on fetched data."""
-    write(theme, "hero", cards.place(cards.hero(t, theme == "dark")))
-    write(theme, "about", cards.place(cards.about(t)))
-    write(theme, "stack", cards.place(cards.stack(t)))
+    write(theme, "hero", cards.hero(t))
+    write(theme, "about", cards.about(t))
+    write(theme, "stack", cards.stack(t))
     write(theme, "projects", cards.projects_head(t))
     for i, p in enumerate(content.PROJECTS):
         write(theme, p["slug"], cards.project(t, p, i))
     for i, (slug, name, _) in enumerate(content.LINKS):
-        write(theme, slug, cards.place(cards.link(t, name), i, len(content.LINKS)))
-    write(theme, "footer", cards.place(cards.footer(t), last=True))
+        write(theme, slug, cards.link(t, name, i))
+    write(theme, "footer", cards.footer(t))
     for name in ("hero", "about", "stack", "footer"):
         write(theme, name, getattr(phone, name)(t), "phone")
     write(theme, "projects", phone.projects_head(t), "phone")
@@ -45,10 +45,9 @@ def build_github():
     """Stats cards. Without real data, existing cards are kept; a missing card gets labelled sample data."""
     data = github_api.fetch(content.GITHUB_USER)
     for theme, t in THEMES.items():
-        for name, col, cols in (("stats", 0, 2), ("languages", 1, 2), ("streak", 0, 1)):
-            if data or not (ASSETS / "cards" / theme / f"{name}.svg").exists():
-                card = getattr(cards, name)(t, data or github_api.sample())
-                write(theme, name, cards.place(card, col, cols, last=name == "streak"))  # the projects panel brings its own gap
+        for name in ("stats", "languages", "streak"):
+            if data or not (ASSETS / "desktop" / theme / f"{name}.svg").exists():
+                write(theme, name, getattr(cards, name)(t, data or github_api.sample()))
                 write(theme, name, getattr(phone, name)(t, data or github_api.sample()), "phone")
 
 
@@ -65,7 +64,7 @@ def build_leetcode(data):
     """The LeetCode card for every theme."""
     today = dt.datetime.now(dt.timezone.utc).date()
     for theme, t in THEMES.items():
-        write(theme, "leetcode", cards.place(leetcode.build(t, data, today)))
+        write(theme, "leetcode", leetcode.build(t, data, today))
         write(theme, "leetcode", phone.leet(t, data, today), "phone")
     print(f"LeetCode: {data['solved']['All']} solved")
 

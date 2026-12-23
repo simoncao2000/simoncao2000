@@ -8,9 +8,10 @@ Run from the repository root:
 Layout:
     content.py       every piece of text on the profile (edit this one)
     palette.py       Catppuccin colours mapped to drawing roles
-    fonts.py         font download, text measurement and outlines
-    svg.py           shared SVG building blocks
+    fonts.py         Monaspace: which face does what, measuring, outlines
+    svg.py           shared SVG drawing helpers
     leetcode_api.py  fetch LeetCode stats
-    blocks/          one module per image on the profile
-    __main__.py      writes every image to assets/cards/<theme>/
+    blocks/motion.py the one animation every card shares
+    blocks/cards.py  desktop cards; phone.py has the phone versions
+    __main__.py      writes every image to assets/<desktop|phone>/<theme>/
 """
