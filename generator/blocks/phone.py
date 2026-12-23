@@ -5,7 +5,7 @@ import math
 from xml.sax.saxutils import escape
 
 from .. import content
-from ..fonts import BOLD, REGULAR, wrap
+from ..fonts import BOLD, REGULAR, SERIF, wrap
 from ..svg import cell, text
 from . import cards, fire, leetcode
 from .hero import GLYPHS
@@ -83,7 +83,7 @@ def hero(t):
                 fill = t["heat"][3 + (c + r) % 2] if ch == "#" else t["heat"][0]
                 parts.append(pop(c * 25 + n * 250, cell(round(PAD + c * step, 1), round(y + r * step, 1), round(step - 4, 1), 3, fill)))
         y += 7 * step + 22 + 10 * n
-    parts.append(text(REGULAR, content.TAGLINE, 32, PAD, y + 28, t["muted"]))
+    parts.append(text(SERIF, content.TAGLINE, 38, PAD, y + 28, t["muted"]))
     return card(t, round(y + 28 + PAD + 4), content.HERO_ALT, parts)
 
 

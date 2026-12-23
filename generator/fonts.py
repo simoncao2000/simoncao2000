@@ -36,13 +36,15 @@ def compact(d):
 class Face:
     """One weight of the variable font."""
 
-    def __init__(self, path, weight):
-        """Load `path` with its `wght` axis pinned to `weight`."""
-        coords = {"wght": weight}
+    def __init__(self, path, weight=None):
+        """Load `path`, with its `wght` axis pinned to `weight` if it has one."""
+        coords = {"wght": weight} if weight else {}
         self.hbfont = hb.Font(hb.Face(hb.Blob.from_file_path(str(path))))
         self.hbfont.set_variations(coords)
         self.upem = self.hbfont.face.upem
-        static = instancer.instantiateVariableFont(TTFont(str(path)), coords)
+        static = TTFont(str(path))
+        if coords:
+            static = instancer.instantiateVariableFont(static, coords)
         self.glyphset = static.getGlyphSet()
         self.order = static.getGlyphOrder()
 
@@ -93,3 +95,6 @@ _font = ensure_font()
 REGULAR = Face(_font, 400)  # body text
 MEDIUM = Face(_font, 600)   # the prompt
 BOLD = Face(_font, 760)     # project names, big numbers
+
+# Cambria-like serif for the hero tagline, bundled with its licence.
+SERIF = Face(Path(__file__).resolve().parent / "typefaces" / "Caladea-Regular.ttf")

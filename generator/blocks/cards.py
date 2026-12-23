@@ -8,7 +8,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 from .. import content
-from ..fonts import BOLD, REGULAR, wrap
+from ..fonts import BOLD, REGULAR, SERIF, wrap
 from ..svg import cell, text
 from .hero import GLYPHS
 
@@ -81,7 +81,7 @@ def hero(t, dark):
                 px, py = 505 + x * 24, PAD + line * 177 + y * 22
                 fill = t["heat"][3 + (x + y) % 2] if ch == "#" else t["heat"][0]
                 parts.append(pop(500 + x * 30 + line * 300, cell(px, py, 19, 4, fill)))
-    parts.append(text(REGULAR, content.TAGLINE, 28, 505, 420, t["muted"]))
+    parts.append(text(SERIF, content.TAGLINE, 33, 505, 420, t["muted"]))
     return card(t, 1280, 456, content.HERO_ALT, parts)
 
 
