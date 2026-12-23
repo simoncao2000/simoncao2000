@@ -1,63 +1,35 @@
-"""A looping halftone flame: a fixed dot grid whose dot sizes follow the fire."""
-import math
+"""A flat, three-layer cartoon flame that flickers, with loose sparks."""
 
-from ..palette import mix
+# Drawn in a 200 x 240 box, standing on (100, 236).
+OUTER = ("M100 236C52 236 24 208 26 170C27 146 38 132 42 108C48 118 52 130 62 132"
+         "C58 96 70 80 88 62C104 46 108 26 98 6C132 22 144 52 138 86C146 88 154 80 154 66"
+         "C170 86 178 108 172 132C178 132 184 126 186 118C196 140 190 158 182 170"
+         "C182 210 148 236 100 236Z")
+MIDDLE = ("M100 234C72 234 52 216 54 188C55 166 70 156 72 134C80 142 82 152 90 154"
+          "C84 122 100 104 122 86C116 112 132 126 142 146C146 146 152 142 154 134"
+          "C164 152 160 168 154 176C154 212 132 234 100 234Z")
+INNER = ("M101 232C82 232 70 220 72 202C74 182 98 174 104 146C118 160 108 178 120 186"
+         "C124 188 130 184 130 178C140 192 138 200 134 208C130 223 119 232 101 232Z")
+SPARKS = ("M60 74C46 62 46 46 52 34C54 48 72 56 68 72C66 76 62 76 60 74Z",
+          "M164 48C160 34 168 24 178 16C174 30 186 40 176 52C172 56 166 54 164 48Z")
 
-FRAMES, LOOP = 12, 1.2
-PITCH, COLS, ROWS = 10, 40, 22
-TAU = 2 * math.pi
-
-STYLE = f"""<style>
-  .fr{{opacity:0;animation:fr {LOOP}s steps(1,end) infinite}}
-  .fr0{{opacity:1}}
-  @keyframes fr{{0%{{opacity:1}}{100 / FRAMES:.3f}%,100%{{opacity:0}}}}
-  @media (prefers-reduced-motion:reduce){{.fr{{animation:none}}}}
+STYLE = """<style>
+  .fl{transform-box:fill-box;transform-origin:50% 100%;animation:fl 1.1s ease-in-out infinite}
+  .sp{animation:sp 1.8s ease-in infinite}
+  @keyframes fl{0%,100%{transform:none}30%{transform:scale(.97,1.05) skewX(-2deg)}65%{transform:scale(1.02,.96) skewX(2deg)}}
+  @keyframes sp{0%{opacity:0;transform:translateY(14px)}25%,60%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+  @media (prefers-reduced-motion:reduce){.fl,.sp{animation:none}}
 </style>"""
 
 
-# Flame tongues: (centre, height, half-width, phase).
-TONGUES = ((0.0, 1.0, 0.40, 0.0), (-0.34, 0.68, 0.27, 2.1), (0.36, 0.76, 0.27, 4.2),
-           (-0.6, 0.40, 0.2, 1.0), (0.62, 0.44, 0.2, 3.3))
-
-
-def heat(u, v, p):
-    """Intensity 0-1 at u (-1..1 across), v (0..1 up), loop phase p. Every
-    wave turns a whole number of times per loop, so the loop has no seam."""
-    a = TAU * p
-    sway = 0.2 * v * math.sin(6 * v - a) + 0.07 * v * math.sin(12 * v - 2 * a + 1.7)
-    x = u - sway
-    best = 0.0
-    for centre, height, half, phase in TONGUES:
-        h = height * (0.9 + 0.1 * math.sin(a + phase) + 0.06 * math.sin(2 * a + 2 * phase))
-        if v < h:
-            width = half * (1 - v / h) ** 0.75
-            best = max(best, min(1.0, (1 - abs(x - centre) / width) * 1.3) * (1 - 0.55 * v / h))
-    base = (1 - (u / 0.8) ** 2) * (1 - v / 0.3)  # solid bed under the tongues
-    best = max(best, min(1.0, base * 1.15) if base > 0 and abs(u) < 0.8 else 0.0)
-    # sparks: a few dots that drift upward once per loop
-    for k, sx in enumerate((-0.28, 0.14, 0.45)):
-        rise = (p + k / 3) % 1
-        if abs(u - sx - 0.05 * math.sin(a + k)) < 0.035 and abs(v - 0.6 - 0.38 * rise) < 0.025:
-            best = max(best, 0.45 * (1 - rise) + 0.1)
-    return max(0.0, best)
-
-
-def flame(left, bottom, dark):
-    """All frames of the flame, its bottom-left corner at (left, bottom)."""
-    deep, mid, tip = ("#1E3A8A", "#3B82F6", "#E0F2FE") if dark else ("#93C5FD", "#2563EB", "#172554")
-    shades = [mix(deep, mid, k / 3) for k in range(4)] + [mix(mid, tip, k / 3) for k in range(1, 4)]
-    groups = []
-    for f in range(FRAMES):
-        dots = [[] for _ in shades]
-        for r in range(ROWS):
-            for c in range(COLS):
-                cx = left + c * PITCH + (PITCH / 2 if r % 2 else 0)
-                u = (cx - left) / (COLS * PITCH / 2) - 1
-                i = heat(u, r / ROWS, f / FRAMES)
-                if i > 0.04:
-                    radius = 0.8 + 4.2 * i ** 0.75
-                    dots[min(6, int(i ** 1.5 * 7))].append(f'<circle cx="{cx:g}" cy="{bottom - r * PITCH}" r="{radius:.1f}"/>')
-        body = "".join(f'<g fill="{s}">{"".join(d)}</g>' for s, d in zip(shades, dots) if d)
-        delay = -(FRAMES - f) % FRAMES * LOOP / FRAMES
-        groups.append(f'<g class="fr{" fr0" if f == 0 else ""}" style="animation-delay:{delay:.1f}s">{body}</g>')
-    return STYLE + "".join(groups)
+def flame(x, y, scale, dark):
+    """The flame with its box's top-left corner at (x, y)."""
+    top, low, middle, inner = (("#2563EB", "#3B82F6", "#60A5FA", "#DBEAFE") if dark
+                               else ("#1D4ED8", "#2563EB", "#60A5FA", "#BFDBFE"))
+    layers = "".join(f'<path class="fl" style="animation-delay:{delay}s" fill="{fill}" d="{d}"/>'
+                     for d, fill, delay in ((OUTER, "url(#fire)", 0), (MIDDLE, middle, -0.35), (INNER, inner, -0.7)))
+    sparks = "".join(f'<path class="sp" style="animation-delay:{-i * 0.9}s" fill="{top}" d="{d}"/>'
+                     for i, d in enumerate(SPARKS))
+    return (f'{STYLE}<defs><linearGradient id="fire" x1="0" y1="0" x2="0" y2="1">'
+            f'<stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{low}"/></linearGradient></defs>'
+            f'<g transform="translate({x} {y}) scale({scale})">{sparks}{layers}</g>')

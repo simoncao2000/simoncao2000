@@ -94,10 +94,9 @@ def build(t, data, today):
     message = "Solved today. See you tomorrow!" if cal.get(today) else \
         "Solve one today to keep it going!" if current else "Solve one today to start a streak!"
     parts = [cards.heading(t, "$ leetcode streak"),
-             # the flame is drawn 400 x 220 around (200, 220), then scaled
-             f'<g transform="translate(34 62) scale(.6)">{fire.flame(0, 222, t["dark"])}</g>',
-             centred(BOLD, str(current), 64, 154, 262, t["accent"]),
-             centred(BOLD, "day streak", 22, 154, 298, t["ink"]),
+             fire.flame(91, 64, .63, t["dark"]),
+             centred(BOLD, str(current), 64, 154, 274, t["accent"]),
+             centred(BOLD, "day streak", 22, 154, 308, t["ink"]),
              *week(t, cal, today),
              *tile(t, 332, solved, "solved"),
              *tile(t, 482, longest, "best streak"),
