@@ -23,7 +23,7 @@ def write(theme, name, svg):
 
 def build_static(theme, t):
     """Every card that doesn't depend on fetched data."""
-    write(theme, "hero-blueeye", cards.hero(t, theme == "dark"))
+    write(theme, "hero-howl", cards.hero(t, theme == "dark"))
     write(theme, "about", cards.about(t))
     write(theme, "stack-card", cards.stack(t))
     write(theme, "projects-card", cards.banner(t, "$ ls ~/projects"))
