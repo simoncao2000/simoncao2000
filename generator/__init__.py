@@ -12,5 +12,5 @@ Layout:
     svg.py           shared SVG building blocks
     leetcode_api.py  fetch LeetCode stats
     blocks/          one module per image on the profile
-    __main__.py      writes every image to assets/grid/<theme>/
+    __main__.py      writes every image to assets/cards/<theme>/
 """

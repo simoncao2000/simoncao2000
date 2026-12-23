@@ -1,4 +1,4 @@
-"""`python -m generator`: write every profile image to assets/grid/<theme>/.
+"""`python -m generator`: write every profile image to assets/cards/<theme>/.
 
 The static blocks are rebuilt every run; their output is identical unless the
 design or content changes. The LeetCode cards are only rewritten when the
@@ -11,11 +11,11 @@ from . import content, github_api, leetcode_api
 from .blocks import cards, leetcode
 from .palette import THEMES
 
-ASSETS = Path(__file__).resolve().parent.parent / "assets" / "grid"
+ASSETS = Path(__file__).resolve().parent.parent / "assets" / "cards"
 
 
 def write(theme, name, svg):
-    """Save one image as assets/grid/<theme>/<name>.svg."""
+    """Save one image as assets/cards/<theme>/<name>.svg."""
     folder = ASSETS / theme
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"{name}.svg").write_text(svg, encoding="utf-8")

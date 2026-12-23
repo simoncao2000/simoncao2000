@@ -177,7 +177,7 @@ def streak(t, d):
         col, row = divmod(i + offset, 7)
         level = 0 if not n else min(4, 1 + n // 3)
         lit = date in best
-        sq = cell(36 + col * 17, 84 + row * 17, 13, 3, t["ok"] if lit else t["heat"][level])
+        sq = cell(36 + col * 17, 84 + row * 17, 13, 3, t["ok"] if lit else t["heat"][level] if level else t["idle"])
         order += lit
         parts.append(pop(1500 + order * 160 if lit else col * 30, sq))
     for i, (label, v) in enumerate((("contributions", d["total"]), ("current streak", cur), ("longest streak", longest))):
