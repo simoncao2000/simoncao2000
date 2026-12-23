@@ -1,161 +1,19 @@
-"""LeetCode: a solved gauge and difficulty boxes on the left, a 53-week
-heatmap on the right.
-
-The grid always covers whole weeks (52 past weeks plus the current one,
-through Saturday), so the image only changes when the stats change or a new
-week begins. That keeps the hourly CI job from committing every day.
-"""
+"""LeetCode as a streak card: flame and day count, this week's check circles,
+and a chunky progress bar per difficulty."""
 import datetime as dt
 
-from . import fire
-from ..fonts import BOLD, MEDIUM, REGULAR
-from ..svg import EDGE, SIZE, WIDTH, CLOSE, animated, appear_at, cell, document, flash, prompt, text
+from . import cards, fire
+from ..fonts import BOLD, REGULAR
+from ..svg import text
 
-HEIGHT = 340
 WEEKS = 53
-CELL, GAP = 12, 3
-PITCH = CELL + GAP
-GRID_X = WIDTH - EDGE - (WEEKS * PITCH - GAP)  # flush right
-GRID_Y = 168
-SMALL, TINY = 20, 15
-DIFFICULTIES = ("Easy", "Medium", "Hard")
-SHORT = {"Easy": "Easy", "Medium": "Med.", "Hard": "Hard"}  # as LeetCode labels them
-
-# Gauge, after LeetCode's profile: one track per difficulty, sized by how many
-# problems LeetCode has at that level, filled by how many are solved.
-RING_R, RING_W, RING_GAP = 66, 8, 3      # radius, stroke, gap between tracks (of 100)
-RING_X, RING_Y = EDGE + RING_R + RING_W // 2, 222
-BOX_X = RING_X + RING_R + RING_W + 40    # difficulty boxes start right of the ring
-BOX_W, BOX_H, BOX_GAP, BOX_PAD = 200, 44, 10, 16
-
-# When each step starts (ms after load).
-COMMAND_AT, RING_AT, GRID_AT, COLUMN_STEP = 150, 650, 650, 10
-
-# Solved numbers count up alongside the ring: same start, same 0.9 s, same
-# strong ease-out, so number and arc land together. Frames are capped so a
-# big count stays a small file.
-COUNT_MS, MAX_FRAMES = 900, 24
-
-
-def level(n):
-    """Heat level 0–4 for `n` submissions in a day: 0, 1–2, 3–5, 6–10, 11+."""
-    return 0 if n == 0 else 1 if n <= 2 else 2 if n <= 5 else 3 if n <= 10 else 4
+BARS = (("Easy", "Easy", "green"), ("Medium", "Medium", "yellow"), ("Hard", "Hard", "red"))
 
 
 def week_range(today):
     """(first Sunday, last Saturday) of the 53 weeks ending this week."""
     start = today - dt.timedelta(days=(today.weekday() + 1) % 7 + (WEEKS - 1) * 7)
     return start, start + dt.timedelta(days=WEEKS * 7 - 1)
-
-
-def submissions(cal, start, end):
-    """Total submissions between `start` and `end`, inclusive."""
-    return sum(v for d, v in cal.items() if start <= d <= end)
-
-
-def label(data, total):
-    """The accessible description."""
-    s, q = data["solved"], data["total"]
-    return (f'LeetCode stats: {s["All"]} of {q["All"]} problems solved '
-            f'({s["Easy"]} easy, {s["Medium"]} medium, {s["Hard"]} hard). '
-            f"{total} submissions in the past 53 weeks, beside a blue dot fire.")
-
-
-def tracks(totals):
-    """[(difficulty, start, length)] round the ring in units of 100, each
-    track sized by that difficulty's share of all problems, gaps between."""
-    room = 100 - RING_GAP * len(DIFFICULTIES)
-    out, start = [], RING_GAP / 2
-    for d in DIFFICULTIES:
-        length = room * totals[d] / totals["All"]
-        out.append((d, start, length))
-        start += length + RING_GAP
-    return out
-
-
-def arc(colour, start, length, animate=False):
-    """A ring arc `length` units long, `start` units clockwise from 12 o'clock
-    (100 units = full circle). Animated arcs draw in from their start."""
-    motion = f'class="a" style="animation-delay:{RING_AT}ms" ' if animate else ""
-    return (f'<circle {motion}cx="{RING_X}" cy="{RING_Y}" r="{RING_R}" pathLength="100" fill="none" '
-            f'stroke="{colour}" stroke-width="{RING_W}" stroke-linecap="round" '
-            f'stroke-dasharray="{length:.2f} 100" transform="rotate({start * 3.6 - 90:.2f} {RING_X} {RING_Y})"/>')
-
-
-def gauge(t, data):
-    """Faint tracks, then the solved part of each one in full colour."""
-    faint, solid = [], []
-    for d, start, length in tracks(data["total"]):
-        fill, track = t["ring"][d]
-        faint.append(arc(track, start, length))
-        if data["solved"][d]:
-            solid.append(arc(fill, start, length * data["solved"][d] / data["total"][d], animate=True))
-    return faint + solid
-
-
-def ease_out(x):
-    """Quartic ease-out, close to the ring's cubic-bezier(.23,1,.32,1)."""
-    return 1 - (1 - x) ** 4
-
-
-def count_frames(n):
-    """[(start ms, duration ms, value)] for the in-between values on the way
-    to `n`. Frames are evenly spaced in time with eased values, so the count
-    races early and settles late; repeated values merge into one frame."""
-    steps = min(n, MAX_FRAMES)
-    frames = []
-    for k in range(steps):
-        start = RING_AT + COUNT_MS * k / steps
-        value = round(n * ease_out(k / steps))
-        if frames and frames[-1][2] == value:
-            frames[-1][1] += COUNT_MS / steps
-        else:
-            frames.append([start, COUNT_MS / steps, value])
-    return [(round(s), round(d), v) for s, d, v in frames if v != n]
-
-
-def counter(face, size, right, y, fill, n):
-    """`n` right-aligned to `right`, counting up from 0 on load. Each
-    in-between value only shows during its own frame; the final value is
-    what shows when there's no animation."""
-    def number(v):
-        return text(face, str(v), size, right - face.width(str(v), size), y, fill)
-    frames = count_frames(n)
-    if not frames:
-        return [number(n)]
-    return [flash(s, d, number(v)) for s, d, v in frames] + [appear_at(RING_AT + COUNT_MS, number(n))]
-
-
-def fraction(face, size, right, y, fill, solved, total):
-    """`solved/total` ending at `right`; only `solved` counts up, and it is
-    right-aligned to the slash so the digits never shift sideways."""
-    slash = right - face.width(f"/{total}", size)
-    return counter(face, size, slash, y, fill, solved) + [text(face, f"/{total}", size, slash, y, fill)]
-
-
-def gauge_centre(t, data):
-    """`36/4110` and "Solved", centred in the ring."""
-    s, q = data["solved"]["All"], data["total"]["All"]
-    right = RING_X + BOLD.width(f"{s}/{q}", 22) / 2
-    return fraction(BOLD, 22, right, RING_Y + 3, t["ink"], s, q) + [
-        text(REGULAR, "Solved", TINY, RING_X - REGULAR.width("Solved", TINY) / 2, RING_Y + 28, t["muted"])]
-
-
-def difficulty_box(t, d, solved, total, top):
-    """One rounded box: the difficulty in its colour, `solved/total` on the right."""
-    baseline = top + BOX_H / 2 + 6
-    return [f'<rect x="{BOX_X}" y="{top}" width="{BOX_W}" height="{BOX_H}" rx="8" fill="{t["panel"]}"/>',
-            text(MEDIUM, SHORT[d], 18, BOX_X + BOX_PAD, baseline, t[d.lower()])] + fraction(
-        REGULAR, 18, BOX_X + BOX_W - BOX_PAD, baseline, t["ink"], solved, total)
-
-
-def difficulty_boxes(t, data):
-    """Easy, Med. and Hard boxes stacked beside the ring, centred on it."""
-    top = RING_Y - (3 * BOX_H + 2 * BOX_GAP) / 2
-    parts = []
-    for i, d in enumerate(DIFFICULTIES):
-        parts += difficulty_box(t, d, data["solved"][d], data["total"][d], top + i * (BOX_H + BOX_GAP))
-    return parts
 
 
 def streaks(cal, today):
@@ -170,22 +28,83 @@ def streaks(cal, today):
     return current, longest
 
 
-def streak_panel(t, cal, today, total):
-    """The flame, with the streak numbers beside it."""
-    current, longest = streaks(cal, today)
-    x = 960
-    return [fire.flame(440, 318, t["dark"]),
-            text(BOLD, str(current), 72, x, 190, t["accent"]),
-            text(REGULAR, "day streak", SIZE, x, 222, t["ink"]),
-            text(REGULAR, f"longest: {longest} days", SMALL, x, 270, t["muted"]),
-            text(REGULAR, f"{total} submissions this year", SMALL, x, 302, t["muted"])]
+def centred(face, s, size, x, y, fill):
+    return text(face, s, size, x - face.width(s, size) / 2, y, fill)
+
+
+def track(t):
+    """Empty-slot colour, visible on the card in both themes."""
+    return "#313244" if t["dark"] else t["border"]
+
+
+def chunk(t, x, y, w, h, fill, edge, r=16):
+    """A raised block: a darker slab peeking out under the face."""
+    return (f'<rect x="{x}" y="{y + 5}" width="{w}" height="{h}" rx="{r}" fill="{edge}"/>'
+            f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}"/>')
+
+
+def week(t, cal, today):
+    """Sunday to Saturday: a blue tick for each day with a submission."""
+    sunday = today - dt.timedelta(days=(today.weekday() + 1) % 7)
+    parts = []
+    for i, name in enumerate(("Su", "Mo", "Tu", "We", "Th", "Fr", "Sa")):
+        day, x = sunday + dt.timedelta(i), 362 + i * 62
+        done = bool(cal.get(day))
+        parts.append(centred(BOLD, name, 17, x, 112, t["accent"] if day == today else t["muted"]))
+        circle = (f'<circle cx="{x}" cy="153" r="23" fill="{track(t)}"/>'
+                  f'<circle cx="{x}" cy="149" r="23" fill="{t["accent"] if done else t["panel"]}" '
+                  f'stroke="{t["accent"] if done or day == today else track(t)}" stroke-width="3"/>')
+        if done:
+            circle += (f'<path d="M{x-10} 149l7 7 13-14" fill="none" stroke="{t["card"]}" stroke-width="5" '
+                       f'stroke-linecap="round" stroke-linejoin="round"/>')
+        parts.append(cards.pop(i * 140, circle))
+    return parts
+
+
+def tile(t, x, value, label):
+    return [chunk(t, x, 218, 138, 84, t["panel"], track(t)),
+            centred(BOLD, str(value), 32, x + 69, 258, t["ink"]),
+            centred(REGULAR, label, 15, x + 69, 287, t["muted"])]
+
+
+def bars(t, data):
+    parts = []
+    for i, (key, name, colour) in enumerate(BARS):
+        solved, total = data["solved"][key], data["total"][key]
+        y = 76 + i * 80
+        count = f"{solved}/{total}"
+        parts += [text(BOLD, name, 20, 826, y + 20, t["ink"]),
+                  text(REGULAR, count, 18, 1244 - REGULAR.width(count, 18), y + 20, t["muted"]),
+                  f'<rect x="826" y="{y + 32}" width="418" height="24" rx="12" fill="{track(t)}"/>']
+        if solved:
+            w = max(24, 418 * solved / total)
+            fill = t["ring"][key][0]
+            parts.append(cards.pop(300 + i * 200,
+                         f'<rect x="826" y="{y + 32}" width="{w:.0f}" height="24" rx="12" fill="{fill}"/>'
+                         f'<rect x="836" y="{y + 37}" width="{max(4, w - 20):.0f}" height="6" rx="3" fill="#FFFFFF" opacity=".35"/>'))
+    return parts
 
 
 def build(t, data, today):
     """The complete LeetCode SVG for `data` (from leetcode_api.fetch)."""
+    cal, solved = data["cal"], data["solved"]["All"]
     start, end = week_range(today)
-    total = submissions(data["cal"], start, end)
-    command, _ = prompt(t, EDGE, 100, SIZE, "leetcode stats --year", delay=COMMAND_AT)
-    return document(animated(HEIGHT, label(data, total)) + [command]
-                    + gauge(t, data) + gauge_centre(t, data) + difficulty_boxes(t, data)
-                    + streak_panel(t, data["cal"], today, total) + [CLOSE])
+    total = sum(v for d, v in cal.items() if start <= d <= end)
+    current, longest = streaks(cal, today)
+    message = "Solved today. See you tomorrow!" if cal.get(today) else \
+        "Solve one today to keep it going!" if current else "Solve one today to start a streak!"
+    parts = [cards.heading(t, "$ leetcode streak"),
+             # the flame is drawn 400 x 220 around (200, 220), then scaled
+             f'<g transform="translate(34 62) scale(.6)">{fire.flame(0, 222, t["dark"])}</g>',
+             centred(BOLD, str(current), 64, 154, 262, t["accent"]),
+             centred(BOLD, "day streak", 22, 154, 298, t["ink"]),
+             *week(t, cal, today),
+             *tile(t, 332, solved, "solved"),
+             *tile(t, 482, longest, "best streak"),
+             *tile(t, 632, total, "this year"),
+             centred(REGULAR, message, 18, 548, 338, t["muted"]),
+             *bars(t, data)]
+    label = (f"LeetCode: {current} day streak, best {longest}. {solved} problems solved "
+             f'({data["solved"]["Easy"]} easy, {data["solved"]["Medium"]} medium, {data["solved"]["Hard"]} hard). '
+             f"{total} submissions this year.")
+    return cards.card(t, 1280, 360, label, parts)
