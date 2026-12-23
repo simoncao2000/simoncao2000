@@ -81,7 +81,7 @@ def frame(p, layers, sparks):
 
 def flame(x, y, scale, dark):
     """The flame with its box's top-left corner at (x, y)."""
-    colours = ("#3B82F6", "#60A5FA", "#DBEAFE") if dark else ("#2563EB", "#60A5FA", "#BFDBFE")
+    colours = ("#6C87BD", "#A9C3F5", "#FFFFFF") if dark else ("#14264A", "#2B5BBF", "#9DBBF2")
     layers = [polygon(d) for d in (OUTER, MIDDLE, INNER)]
     sparks = [polygon(d) for d in SPARKS]
     groups = []

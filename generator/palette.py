@@ -77,9 +77,24 @@ def theme(c, page):
     """See below."""
     out = _theme(c, page)
     out["dark"] = page == PAGE["dark"]
-    out.update(card=mix(c["base"], page, 0.5), border=c["empty"], series=[c[k] for k in ("blue", "yellow", "red", "green", "pink")],
-               portrait=lambda k: mix(c["base"], mix(c["blue"], "#FFFFFF" if page == PAGE["dark"] else "#0A1A3A", k * k), 0.15 + 0.85 * k))
+    out.update(card=mix(c["base"], page, 0.5), border=c["empty"], portrait=whale(c, page))
+    # every card takes its blues from the whale
+    w = out["portrait"]
+    out["heat"] = [c["empty"]] + [w(k) for k in (0.4, 0.6, 0.78, 0.95)]
+    out["series"] = [w(k) for k in (0.98, 0.75, 0.57, 0.42, 0.28)]
+    out["prompt"] = out["accent"] = out["path"] = legible(w(0.8), page)
+    out["ok"] = legible(w(0.72), page, GRAPHIC_CONTRAST)
+    shades = {"Easy": 0.55, "Medium": 0.75, "Hard": 0.97}
+    out["ring"] = {d: (legible(w(k), page, GRAPHIC_CONTRAST), mix(c["empty"], w(k), TRACK_TINT)) for d, k in shades.items()}
+    for name, k in shades.items():
+        out[name.lower()] = legible(w(k), page)
     return out
+
+
+def whale(c, page):
+    """The whale's ramp, 0 (faint) to 1: white on dark, deep navy on light."""
+    end = "#FFFFFF" if page == PAGE["dark"] else "#0A1A3A"
+    return lambda k: mix(c["base"], mix(c["blue"], end, k * k), 0.15 + 0.85 * k)
 
 
 def _theme(c, page):
