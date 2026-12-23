@@ -1,5 +1,7 @@
-"""JetBrains Mono, outlined as SVG path data: regular for what the terminal
-prints, bold for commands, names and numbers.
+"""The profile's two typefaces, outlined as SVG path data.
+
+  Departure Mono  pixels, like the name and the whale: commands and names
+  Maple Mono      round and quiet: everything there is to read
 
 Text is drawn as outlines rather than <text>, because SVGs shown through an
 <img> can't load web fonts.
@@ -22,13 +24,13 @@ def compact(d):
 
 
 class Face:
-    """One weight."""
+    """One weight of one typeface."""
 
-    def __init__(self, name):
-        path = str(FOLDER / f"JetBrainsMono-{name}.ttf")
+    def __init__(self, name, zoom=1):
+        path = str(FOLDER / f"{name}.ttf")
         self.hbfont = hb.Font(hb.Face(hb.Blob.from_file_path(path)))
         font = TTFont(path)
-        self.upem = self.hbfont.face.upem
+        self.upem = self.hbfont.face.upem / zoom  # zoom evens out how big faces look
         self.glyphset = font.getGlyphSet()
         self.order = font.getGlyphOrder()
 
@@ -78,5 +80,6 @@ def wrap(face, text, size, max_width):
     return lines + [cur]
 
 
-OUTPUT = Face(400)
-STRONG = COMMAND = Face(700)
+COMMAND = Face("DepartureMono-400", zoom=1.057)
+OUTPUT = Face("MapleMono-400")
+STRONG = Face("MapleMono-700")

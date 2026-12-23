@@ -50,7 +50,7 @@ def square(x, y, body, across):
 
 def underscore(size, y, fill):
     """The `_` cursor's shape, one letter wide, for text of `size` on baseline y."""
-    return f'y="{y + size * .06:.1f}" width="{size * .58:.1f}" height="{size * .19:.1f}" fill="{fill}"'
+    return f'y="{y + size * .06:.1f}" width="{size * .64:.1f}" height="{size * .19:.1f}" fill="{fill}"'
 
 
 def typed(face, s, size, x, y, fill, caret, start=WAIT, stay=False):

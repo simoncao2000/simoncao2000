@@ -30,7 +30,7 @@ def hero(t):
     base = y + 2 * line + 34
     parts = [heading(t, "whoami"), cards.whale(t, PAD + 14 * pitch, TOP - 4 * pitch, pitch, cols, rows),
              *cards.name(t, PAD, y, (step, step), round(step - 4, 1), 3, line, W),
-             typed(OUTPUT, content.TAGLINE, 34, PAD, base, t["muted"], t["accent"], start=when(PAD, base), stay=True)]
+             typed(COMMAND, content.TAGLINE, 34, PAD, base, t["muted"], t["accent"], start=when(PAD, base), stay=True)]
     return card(t, base + PAD + 6, content.HERO_ALT, parts)
 
 

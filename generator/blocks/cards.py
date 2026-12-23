@@ -79,7 +79,7 @@ def hero(t):
     x, base = 505, TOP + 384
     parts = [heading(t, "whoami"), whale(t, PAD, TOP, 6, (0, 64), (0, 64)),
              *name(t, x, TOP, (24, 22), 19, 4, 177, PAGE),
-             typed(OUTPUT, content.TAGLINE, 30, x, base, t["muted"], t["accent"], start=when(x, base), stay=True)]
+             typed(COMMAND, content.TAGLINE, 30, x, base, t["muted"], t["accent"], start=when(x, base), stay=True)]
     return card(t, PAGE, base + PAD, content.HERO_ALT, parts)
 
 
