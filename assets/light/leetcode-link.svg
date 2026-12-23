@@ -3,7 +3,9 @@
 <style>
 .p{animation:p 12s ease-out infinite backwards}
 @keyframes p{0%{opacity:0}5%,93%{opacity:1}97%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.p{animation:none}}
+.spin{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.p,.spin{animation:none}}
 </style>
 <rect x="1" y="1" width="298" height="78" rx="18" fill="#F7F8FA" stroke="#DCE0E8" stroke-width="2"/>
 <g class="p" style="animation-delay:0ms"><rect x="30" y="33" width="14" height="14" rx="3" fill="#729EF5"/></g>

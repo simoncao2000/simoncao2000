@@ -17,7 +17,9 @@ PORTRAIT = json.loads((Path(__file__).resolve().parent.parent / "portrait.json")
 STYLE = """<style>
 .p{animation:p 12s ease-out infinite backwards}
 @keyframes p{0%{opacity:0}5%,93%{opacity:1}97%,100%{opacity:0}}
-@media (prefers-reduced-motion:reduce){.p{animation:none}}
+.spin{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.p,.spin{animation:none}}
 </style>"""
 
 
@@ -44,8 +46,13 @@ def heading(t, s, sample=False, w=630):
 def hero(t, dark):
     parts = []
     pitch = 384 / len(PORTRAIT)
+    spinning = []
     for y, row in enumerate(PORTRAIT):
         for x, ch in enumerate(row):
+            if ch in "abcdefg":  # turns as one piece, over an empty cell
+                v = "abcdefg".index(ch) / 6
+                spinning.append(cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, t["portrait"](v)))
+                ch = "."
             if ch == ".":
                 fill = t["heat"][0]
             else:
@@ -53,6 +60,8 @@ def hero(t, dark):
                 k = v  # higher is stronger: bright on dark, deep on light
                 fill = t["portrait"](k)
             parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
+    if spinning:
+        parts.append(f'<g class="spin" style="transform-origin:228px 214px">{"".join(spinning)}</g>')
     # name in the 5x7 font, two lines
     for line, word in enumerate(content.NAME.upper().split()):
         bits = ["..".join(GLYPHS[c][r] for c in word) for r in range(7)]
