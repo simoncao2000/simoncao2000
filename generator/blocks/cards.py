@@ -191,13 +191,50 @@ def banner(t, s, w=1280, h=80):
     return card(t, w, h, s, [text(BOLD, s, 24, 36, h / 2 + 9, t["accent"])])
 
 
+def slab(t, x, y, w, h, label, parts):
+    """One slice of the projects panel. Each project needs its own link, so the
+    panel is cut into images that meet edge to edge; its outline runs past the cuts."""
+    return "\n".join([
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{x} {y} {w} {h}" width="{w}" height="{h}" role="img">',
+        f"<title>{escape(label)}</title>", STYLE,
+        f'<rect x="1" y="1" width="1278" height="{PANEL_H - 2}" rx="18" fill="{t["card"]}" stroke="{t["border"]}" stroke-width="2"/>',
+        *parts, "</svg>"])
+
+
+TILE_W, TILE_H, TILE_GAP, TILE_TOP = 598, 178, 12, 76
+PANEL_H = TILE_TOP + 2 * TILE_H + TILE_GAP + PAD
+
+
+LIP = 16  # strip of the first tiles drawn by the heading slice
+
+
+def tile_box(t, i):
+    x, y = PAD + i % 2 * (TILE_W + TILE_GAP), TILE_TOP + i // 2 * (TILE_H + TILE_GAP)
+    return x, y, (f'<rect x="{x}" y="{y}" width="{TILE_W}" height="{TILE_H}" rx="12" '
+                  f'fill="{t["panel"]}" stroke="{t["border"]}"/>')
+
+
+def projects_head(t):
+    """Heading slice. It carries the gap above the panel and the lip of the
+    first tiles: on phones GitHub pads images shorter than a text line, which
+    would split the panel."""
+    return slab(t, 0, -GAP, 1280, GAP + TILE_TOP + LIP, "Projects",
+                [heading(t, "$ ls projects/"), tile_box(t, 0)[2], tile_box(t, 1)[2]])
+
+
 def project(t, p, i):
-    parts = [text(BOLD, p["dir"], 28, PAD, 54, t["accent"])]
-    for k, line in enumerate(wrap(REGULAR, p["body"], 19, 558)):
-        parts.append(text(REGULAR, line, 19, PAD, 94 + k * 28, t["ink"]))
-    parts.append(cell(PAD, 170, 16, 4, t["series"][i % 5]) + text(REGULAR, p["stack"], 17, PAD + 26, 184, t["muted"]))
-    parts += [pop(k * 100, cell(439 + k * 20, 36, 15, 3, t["heat"][1 + k % 4])) for k in range(8)]
-    return card(t, 630, 222, f'{p["dir"]}: {p["body"]}', parts)
+    col, row = i % 2, i // 2
+    x, y, box = tile_box(t, i)
+    left = x + 24
+    parts = [box,
+             text(BOLD, p["dir"], 26, left, y + 42, t["accent"])]
+    for k, line in enumerate(wrap(REGULAR, p["body"], 19, TILE_W - 48)):
+        parts.append(text(REGULAR, line, 19, left, y + 78 + k * 27, t["ink"]))
+    parts.append(cell(left, y + 138, 16, 4, t["series"][i % 5]) + text(REGULAR, p["stack"], 17, left + 26, y + 152, t["muted"]))
+    parts += [pop(k * 100, cell(x + TILE_W - 24 - 155 + k * 20, y + 26, 15, 3, t["heat"][1 + k % 4])) for k in range(8)]
+    h = TILE_H + (TILE_GAP if row == 0 else PAD + GAP)
+    top = LIP if row == 0 else 0
+    return slab(t, 640 * col, y + top, 640, h - top, f'{p["dir"]}: {p["body"]}', parts)
 
 
 def link(t, name):

@@ -26,9 +26,9 @@ def build_static(theme, t):
     write(theme, "hero", cards.place(cards.hero(t, theme == "dark")))
     write(theme, "about", cards.place(cards.about(t)))
     write(theme, "stack", cards.place(cards.stack(t)))
-    write(theme, "projects", cards.place(cards.banner(t, "$ ls ~/projects")))
+    write(theme, "projects", cards.projects_head(t))
     for i, p in enumerate(content.PROJECTS):
-        write(theme, p["slug"], cards.place(cards.project(t, p, i), i % 2, 2))
+        write(theme, p["slug"], cards.project(t, p, i))
     for i, (slug, name, _) in enumerate(content.LINKS):
         write(theme, slug, cards.place(cards.link(t, name), i, len(content.LINKS)))
     write(theme, "footer", cards.place(cards.footer(t), last=True))
@@ -41,7 +41,7 @@ def build_github():
         for name, col, cols in (("stats", 0, 2), ("languages", 1, 2), ("streak", 0, 1)):
             if data or not (ASSETS / theme / f"{name}.svg").exists():
                 card = getattr(cards, name)(t, data or github_api.sample())
-                write(theme, name, cards.place(card, col, cols))
+                write(theme, name, cards.place(card, col, cols, last=name == "streak"))  # the projects panel brings its own gap
 
 
 def fetch_stats():
