@@ -70,7 +70,7 @@ def hero(t, dark):
             parts.append(pop((x + y) * 14, cell(36 + x * pitch, PAD + y * pitch, pitch - 1, 1.2, fill)))
     # the water spout, one group per animation frame
     for i, frame in enumerate(SPOUT):
-        drops = "".join(cell(36 + x * pitch, PAD + y * pitch, pitch - 1, 2.5, t["portrait"](v / 6)) for x, y, v in frame)
+        drops = "".join(cell(36 + x * pitch, PAD + y * pitch, pitch - 1, 2.5, t["portrait"](v / 6)) for x, y, v in frame if 0 <= x < 64)
         delay = -((len(SPOUT) - i) % len(SPOUT)) * 0.1
         parts.append(f'<g class="w{" w0" if i == 0 else ""}" style="animation-delay:{delay:.1f}s">{drops}</g>')
     # name in the 5x7 font, two lines
@@ -133,23 +133,30 @@ def stats(t, d):
     return card(t, 630, 380, "GitHub stats: " + ", ".join(f"{v} {k}" for k, v in items), parts)
 
 
-def languages(t, d):
-    top = sorted(d["langs"].items(), key=lambda kv: -kv[1])[:5]
+def percentages(langs):
+    """[(name, whole percent)] for the top five, summing to 100."""
+    top = sorted(langs.items(), key=lambda kv: -kv[1])[:5]
     total = sum(v for _, v in top) or 1
     pct = [[n, v * 100 / total] for n, v in top]
     counts = [int(p) for _, p in pct]
     for i in sorted(range(len(pct)), key=lambda i: counts[i] - pct[i][1])[:100 - sum(counts) if top else 0]:
         counts[i] += 1
+    return [(name, c) for (name, _), c in zip(pct, counts)]
+
+
+def languages(t, d):
+    names = percentages(d["langs"])
+    counts = [c for _, c in names]
     parts = [heading(t, "$ cloc .", d.get("sample"))]
     colours = t["series"]
     cells = [i for i, c in enumerate(counts) for _ in range(c)]
     for k, i in enumerate(cells):
         parts.append(pop(k * 25, cell(36 + (k % 10) * 27, 78 + (k // 10) * 27, 23, 4, colours[i])))
-    for i, ((name, _), c) in enumerate(zip(pct, counts)):
+    for i, (name, c) in enumerate(names):
         y = 106 + i * 44
         parts.append(cell(332, y - 16, 18, 4, colours[i]) + text(REGULAR, name, 20, 362, y, t["ink"])
                      + text(REGULAR, f"{c}%", 20, 594 - REGULAR.width(f"{c}%", 20), y, t["muted"]))
-    return card(t, 630, 380, "Languages: " + ", ".join(f"{p[0]} {c}%" for p, c in zip(pct, counts)), parts)
+    return card(t, 630, 380, "Languages: " + ", ".join(f"{n} {c}%" for n, c in names), parts)
 
 
 def streaks(days):
