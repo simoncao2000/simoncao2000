@@ -44,15 +44,18 @@ def heading(t, s, sample=False, w=630):
 def hero(t, dark):
     parts = []
     pitch = 384 / len(PORTRAIT)
+    left = 36 + (384 - len(PORTRAIT[0]) * pitch) / 2
     for y, row in enumerate(PORTRAIT):
         for x, ch in enumerate(row):
             if ch == ".":
                 fill = t["heat"][0]
+            elif ch == "e":  # the one bright eye
+                fill = "#22D3EE" if dark else "#06B6D4"
             else:
                 v = int(ch) / 6
                 k = v if dark else 1 - v  # strong = bright on dark, dark on light
                 fill = t["portrait"](k)
-            parts.append(pop((x + y) * 14, cell(36 + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
+            parts.append(pop((x + y) * 14, cell(left + x * pitch, 22 + y * pitch, pitch - 1, 1.2, fill)))
     # name in the 5x7 font, two lines
     for line, word in enumerate(content.NAME.upper().split()):
         bits = ["..".join(GLYPHS[c][r] for c in word) for r in range(7)]

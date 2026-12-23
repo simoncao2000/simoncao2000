@@ -21,7 +21,7 @@ STATUS = ("status", "Open to full-time roles")
 
 HERO_ALT = (
     "Terminal. whoami prints the name Simon Cao drawn as a contribution heatmap, "
-    "next to a howling wolf; then: Software Engineer, full-stack web. "
+    "next to a blue-eyed wolf; then: Software Engineer, full-stack web. "
     "Now: Software Development Intern, ShyftFi LLC. Focus: full-stack web development. "
     "Stack: React, TypeScript, Next.js, Python. "
     "Education: B.S. Computer Science, UW–Stout, 2026. Status: open to full-time roles."
