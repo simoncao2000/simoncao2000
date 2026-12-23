@@ -7,6 +7,7 @@ week begins. That keeps the hourly CI job from committing every day.
 """
 import datetime as dt
 
+from . import fire
 from ..fonts import BOLD, MEDIUM, REGULAR
 from ..svg import EDGE, SIZE, WIDTH, CLOSE, animated, appear_at, cell, document, flash, prompt, text
 
@@ -57,7 +58,7 @@ def label(data, total):
     s, q = data["solved"], data["total"]
     return (f'LeetCode stats: {s["All"]} of {q["All"]} problems solved '
             f'({s["Easy"]} easy, {s["Medium"]} medium, {s["Hard"]} hard). '
-            f"{total} submissions in the past 53 weeks.")
+            f"{total} submissions in the past 53 weeks, beside a blue dot fire.")
 
 
 def tracks(totals):
@@ -157,53 +158,27 @@ def difficulty_boxes(t, data):
     return parts
 
 
-def days(start, end):
-    """Every day in the grid as (date, column, row); weeks start on Sunday."""
-    day, col = start, 0
-    while day <= end:
-        row = (day.weekday() + 1) % 7
-        yield day, col, row
-        if row == 6:
-            col += 1
-        day += dt.timedelta(days=1)
+def streaks(cal, today):
+    """(current, longest) runs of days with a submission. A quiet today
+    doesn't break the current run until the day is over."""
+    longest = run = 0
+    previous = None
+    for day in sorted(d for d, n in cal.items() if n):
+        run = run + 1 if previous and (day - previous).days == 1 else 1
+        longest, previous = max(longest, run), day
+    current = run if previous and (today - previous).days <= 1 else 0
+    return current, longest
 
 
-def month_starts(start, end):
-    """(column, "Mon") for each month's first full week, at least 3 apart."""
-    marks, last = [], -9
-    for day, col, row in days(start, end):
-        if day.day <= 7 and row == 0 and col - last >= 3:
-            marks.append((col, day.strftime("%b")))
-            last = col
-    return marks
-
-
-def month_labels(t, start, end):
-    """Month names above the grid."""
-    return [text(REGULAR, m, TINY, GRID_X + c * PITCH, GRID_Y - 12, t["faint"]) for c, m in month_starts(start, end)]
-
-
-def grid(t, cal, start, end):
-    """One square per day, shaded by that day's submissions, grouped by week
-    so the columns can sweep in left to right."""
-    weeks = {}
-    for day, col, row in days(start, end):
-        weeks.setdefault(col, []).append(
-            cell(GRID_X + col * PITCH, GRID_Y + row * PITCH, CELL, 2.5, t["heat"][level(cal.get(day, 0))]))
-    return [f'<g class="h" style="animation-delay:{GRID_AT + col * COLUMN_STEP}ms">{"".join(cells)}</g>'
-            for col, cells in weeks.items()]
-
-
-def footer(t, total):
-    """The submissions count under the grid and the less → more legend."""
-    y = GRID_Y + 7 * PITCH + 30
-    x = GRID_X + WEEKS * PITCH - 5 * PITCH - REGULAR.width("less ", TINY) - REGULAR.width(" more", TINY)
-    parts = [text(REGULAR, f"{total} submissions in the past 53 weeks", 17, GRID_X, y + 12, t["muted"]),
-             text(REGULAR, "less", TINY, x, y + 11, t["faint"])]
-    x += REGULAR.width("less ", TINY)
-    parts += [cell(x + i * PITCH, y, CELL, 2.5, t["heat"][i]) for i in range(5)]
-    parts.append(text(REGULAR, "more", TINY, x + 5 * PITCH + 4, y + 11, t["faint"]))
-    return parts
+def streak_panel(t, cal, today, total):
+    """The flame, with the streak numbers beside it."""
+    current, longest = streaks(cal, today)
+    x = 960
+    return [fire.flame(440, 318, t["dark"]),
+            text(BOLD, str(current), 72, x, 190, t["accent"]),
+            text(REGULAR, "day streak", SIZE, x, 222, t["ink"]),
+            text(REGULAR, f"longest: {longest} days", SMALL, x, 270, t["muted"]),
+            text(REGULAR, f"{total} submissions this year", SMALL, x, 302, t["muted"])]
 
 
 def build(t, data, today):
@@ -213,5 +188,4 @@ def build(t, data, today):
     command, _ = prompt(t, EDGE, 100, SIZE, "leetcode stats --year", delay=COMMAND_AT)
     return document(animated(HEIGHT, label(data, total)) + [command]
                     + gauge(t, data) + gauge_centre(t, data) + difficulty_boxes(t, data)
-                    + month_labels(t, start, end) + grid(t, data["cal"], start, end)
-                    + footer(t, total) + [CLOSE])
+                    + streak_panel(t, data["cal"], today, total) + [CLOSE])

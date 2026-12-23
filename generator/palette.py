@@ -76,6 +76,7 @@ def ring_colours(c, page):
 def theme(c, page):
     """See below."""
     out = _theme(c, page)
+    out["dark"] = page == PAGE["dark"]
     out.update(card=mix(c["base"], page, 0.5), border=c["empty"], series=[c[k] for k in ("blue", "yellow", "red", "green", "pink")],
                portrait=lambda k: mix(c["base"], mix(c["blue"], "#FFFFFF" if page == PAGE["dark"] else "#0A1A3A", k * k), 0.15 + 0.85 * k))
     return out
